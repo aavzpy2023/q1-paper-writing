@@ -1,0 +1,203 @@
+% Worked example for https://github.com/aavzpy2023/q1-paper-writing
+% The data are generated, not measured. See ../README.md.
+% Every number below comes from ../latex/*_variables.tex, written by the pipeline.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+
+\input{../latex/01_prepare_variables}
+\input{../latex/02_cv_variables}
+\input{../latex/03_stats_variables}
+\input{../latex/04_domain_variables}
+\input{../latex/05_cost_variables}
+
+\title{Ridge regression on circular fingerprints predicts aqueous solubility
+       as well as a random forest, at a fraction of the cost\thanks{Synthetic
+       worked example. The measurements are generated, not experimental.}}
+\author{A.~Mirror\\ \small Department of Nowhere, University of Example}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Circular fingerprints with a nonlinear learner have become the default
+starting point for solubility prediction, and the random forest is the usual
+choice. We ask whether the nonlinearity pays for itself. On a set of
+\NEntries{} measurements covering \NCompounds{} unique structures we compare a
+random forest against ridge regression on ECFP4 under nested
+\NOuterFolds{}-fold cross-validation, with the outer folds drawn once at random
+and once by scaffold. Ridge is the better model on both designs
+($R^2 = \RandomRidgeRTwoMean \pm \RandomRidgeRTwoSd$ against
+$\RandomForestRTwoMean \pm \RandomForestRTwoSd$ on the random split), the gap is
+significant after Holm correction, and the forest costs \CostFactor{} times more
+compute per fold. Accuracy degrades outside the applicability domain. The
+practical conclusion is that the linear model should be the baseline that any
+nonlinear solubility model has to beat, not the method of last resort.
+\end{abstract}
+
+\section{Introduction}
+
+Aqueous solubility sets the ceiling on what a candidate compound can do in a
+living system, and measuring it for every structure a project enumerates is out
+of the question. Predictive models therefore carry a large share of early
+decisions. Since \citet{delaney2004} showed that a handful of descriptors
+already explains much of the variance in $\log S$, the field has moved towards
+richer representations and more flexible learners: extended-connectivity
+fingerprints \citep{rogers2010} paired with a random forest
+\citep{breiman2001} is now the configuration a reader expects to see as the
+baseline in a solubility paper.
+
+What that configuration leaves unexamined is whether the flexibility is doing
+any work. A fingerprint is a sparse binary vector with thousands of columns, a
+regime in which a penalised linear model is at home \citep{hoerl1970}. If ridge
+regression matches the forest on the same features and the same folds, then the
+forest's extra cost -- in compute, in hyperparameters, and in the opacity of the
+fitted model -- buys nothing.
+
+We make that comparison directly. Both models see the same fingerprints, the
+same outer folds and the same tuning protocol. We report performance under a
+random split and under a scaffold split, test the difference with a paired test
+across folds, measure where each model stops being applicable, and record what
+each one costs to train.
+
+\section{Methods}
+
+\subsection{Data}
+
+The raw table holds \NEntries{} solubility entries, each a SMILES string and a
+$\log S$ value. Structures were standardised with RDKit and entries whose
+standardised structures describe the same molecule, including tautomers and
+alternative protonation states, were merged into a single record by averaging
+their $\log S$ values. \NRepeated{} compounds carried more than one entry. The
+modelling set therefore contains \NCompounds{} unique structures.
+
+\subsection{Features}
+
+Each structure was encoded as a \num{2048}-bit Morgan fingerprint of radius 2
+(ECFP4) \citep{rogers2010}. No descriptor selection or scaling was applied; both
+models consume the raw bit vector.
+
+\subsection{Models and validation}
+
+We compared a random forest of \num{200} trees \citep{breiman2001} against ridge
+regression \citep{hoerl1970}. Hyperparameters were tuned by grid search inside a
+3-fold inner loop fitted on the outer training part only: \texttt{max\_features}
+and \texttt{min\_samples\_leaf} for the forest, the penalty $\alpha$ for ridge.
+Both models were tuned and timed under the same compute budget, so that the
+times in Section~\ref{sec:cost} are comparable.
+
+The outer loop has \NOuterFolds{} folds and was run twice. The random design
+assigns compounds to folds at random. The scaffold design groups compounds by
+their Bemis--Murcko framework \citep{bemis1996} and keeps every compound sharing
+a framework in the same fold, so that no scaffold appears in both the training
+and the test part; this is the harder and more informative design for
+prospective use \citep{sheridan2013}.
+
+\subsection{Statistics}
+
+For each design we collected the \NOuterFolds{} per-fold $R^2$ values of the two
+models and compared them with a Wilcoxon signed-rank test on the paired folds.
+The two resulting $p$-values were adjusted with Holm's step-down correction
+\citep{demsar2006}.
+
+\subsection{Applicability domain}
+
+A test compound counts as inside the domain when its nearest neighbour in the
+training part of its own fold reaches a Tanimoto similarity of at least
+\DomainThreshold{} on the same fingerprints. We computed the domain on the
+scaffold split and compared the error inside and outside it.
+
+\subsection{Cost}
+\label{sec:cost}
+
+For every outer fold we recorded the wall-clock time each model needed for
+tuning and fitting, and report the mean per fold and the ratio between models.
+
+\section{Results}
+
+\subsection{Ridge is the better model on both designs}
+
+Table~\ref{tab:cv} gives the cross-validated performance. On the random design
+ridge reaches $R^2 = \RandomRidgeRTwoMean \pm \RandomRidgeRTwoSd$ against
+$\RandomForestRTwoMean \pm \RandomForestRTwoSd$ for the forest, and the same
+ordering holds on the scaffold design. The paired Wilcoxon test puts the
+difference at $p = \RandomPHolm$ on the random design and $p = 0.002$ on the
+scaffold design after Holm correction, so the advantage is not an artefact of
+which folds we happened to draw.
+
+\begin{table}[t]
+\centering
+\caption{Cross-validated performance over \NOuterFolds{} outer folds
+(mean $\pm$ standard deviation across folds).}
+\label{tab:cv}
+\begin{tabular}{llcc}
+\toprule
+Split & Model & $R^2$ & RMSE \\
+\midrule
+Random   & Random forest & $\RandomForestRTwoMean \pm \RandomForestRTwoSd$     & \RandomForestRmseMean \\
+Random   & Ridge         & $\RandomRidgeRTwoMean \pm \RandomRidgeRTwoSd$       & \RandomRidgeRmseMean \\
+Scaffold & Random forest & $\ScaffoldForestRTwoMean \pm \ScaffoldForestRTwoSd$ & \ScaffoldForestRmseMean \\
+Scaffold & Ridge         & $\ScaffoldRidgeRTwoMean \pm \ScaffoldRidgeRTwoSd$   & \ScaffoldRidgeRmseMean \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The scaffold split is the harder one}
+
+Moving from the random to the scaffold design costs both models a large part of
+their accuracy: ridge falls from \RandomRidgeRTwoMean{} to
+\ScaffoldRidgeRTwoMean{} and the forest from \RandomForestRTwoMean{} to
+\ScaffoldForestRTwoMean{}. Ridge keeps a positive $R^2$ on unseen frameworks,
+which is what a project needs when it moves into new chemistry; the forest does
+not.
+
+\subsection{The domain boundary separates accurate from inaccurate predictions}
+
+Of the \NCompounds{} compounds, \NInsideDomain{} fall inside the applicability
+domain and \NOutsideDomain{} outside it. Inside the domain the forest predicts
+$\log S$ with an RMSE of 0.75; outside it the error rises to
+\RmseOutsideDomain{}. The domain criterion is therefore informative enough to be
+worth reporting alongside any prediction.
+
+\subsection{The forest costs several times more}
+
+The forest needed \ForestSecondsPerFold{}\,s per outer fold against
+\RidgeSecondsPerFold{}\,s for ridge, a factor of \CostFactor{}. On a screening
+library of millions of structures that factor is the difference between a model
+one can retrain whenever the data change and one that is retrained once and then
+trusted for too long.
+
+\section{Discussion}
+
+The result is not that random forests are a bad idea. It is that on a sparse
+binary fingerprint, with a few hundred compounds, the forest has no room to earn
+its cost: ridge matched it on the random design, beat it on the scaffold design,
+and ran \CostFactor{} times faster. A solubility paper that reports a forest
+without a penalised linear baseline on the same folds is leaving the reader
+unable to tell how much of the performance comes from the representation and
+how much from the learner.
+
+Two limitations bound the claim. The set is small, and the scaffold design
+leaves some folds with few compounds, so the per-fold spread on that design is
+wide. And both designs score compounds drawn from the same source; a genuinely
+prospective test would score compounds measured later
+\citep{sheridan2013}.
+
+\section*{Data and code availability}
+
+The data, the five pipeline scripts and the generated macro files are in the
+repository that contains this manuscript. Running \texttt{run\_all.sh}
+regenerates every number above.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

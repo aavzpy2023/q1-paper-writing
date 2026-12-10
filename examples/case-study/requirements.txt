@@ -1,0 +1,5 @@
+rdkit==2026.9.3
+scikit-learn==1.10.0
+pandas==3.0.3
+scipy==1.18.1
+numpy==2.4.6
