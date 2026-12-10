@@ -1,0 +1,26 @@
+[
+  {
+    "paragraph": 2,
+    "find": "clearly outperformed ridge regression",
+    "replace": "outperformed ridge regression",
+    "reason": "booster: the numbers and the test in the same sentence carry it"
+  },
+  {
+    "paragraph": 2,
+    "find": "Notably, both models used",
+    "replace": "Both models used",
+    "reason": "empty connector"
+  },
+  {
+    "paragraph": 2,
+    "find": ", which underscores that the gap comes from non-linear interactions between substructures.",
+    "replace": ", so the gap is consistent with non-linear interactions between substructures, which were not tested directly.",
+    "reason": "claim ladder: one data set and no test of the mechanism support 'is consistent with', not 'comes from'"
+  },
+  {
+    "paragraph": 3,
+    "find": "Furthermore, it is important to note that the model does not extend far from its training set:",
+    "replace": "The model does not extend far from its training set:",
+    "reason": "empty frame and connector"
+  }
+]

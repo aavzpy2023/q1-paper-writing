@@ -1,0 +1,4 @@
+lint_prose: 1 file(s), 58 words, 5 sentences
+
+STATS
+  results_en.md: lang en, 58 words, 5 sentences, length mean 14.2 sd 3.6 (cv 0.25), dashes 0.0/1000 words, sentence-initial connectors 0

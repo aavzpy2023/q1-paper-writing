@@ -1,0 +1,8 @@
+[
+  {
+    "paragraph": 3,
+    "find": "such as ESOL (Delaney, 2004) were not evaluated",
+    "replace": "such as ESOL were not evaluated",
+    "reason": "a change that would delete a Zotero citation: the script must refuse it"
+  }
+]

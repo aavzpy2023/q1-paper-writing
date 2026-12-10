@@ -405,7 +405,7 @@ def check_structure(prose, sentences, lm, fname, lex, stats: FileStats) -> list[
     stats.connectors = len(conn_hits)
     for a, b in zip(sentences, sentences[1:]):
         if conn and conn.search(a.text) and conn.search(b.text) and a.para == b.para:
-            out.append(Finding(fname, lm.line(b.start), "review", "connector-chain", b.text.split()[0],
+            out.append(Finding(fname, lm.line(b.start), "review", "connector-chain", conn.search(b.text).group(0),
                                "Two sentences in a row open with a connector; let the logic carry the link."))
     if len(sentences) >= 8 and len(conn_hits) / len(sentences) > 0.12:
         lines = ", ".join(str(lm.line(s.start)) for s in conn_hits)
@@ -461,7 +461,7 @@ def check_structure(prose, sentences, lm, fname, lex, stats: FileStats) -> list[
 
 
 _CITE = re.compile(r"\\[a-zA-Z]*cite[a-zA-Z]*\*?(?:\[[^\]]*\]){0,2}\{([^}]*)\}")
-_PLACEHOLDER = re.compile(r"\[(?:CITE|VALUE|TODO|CITATION NEEDED|REF)\b[^\]]*\]|\\(?:TODO|todo)\b", re.IGNORECASE)
+_PLACEHOLDER = re.compile(r"\[(?:CITE|VALUE|NAME|CHECK|TODO|CITATION NEEDED|REF)\b[^\]]*\]|\\(?:TODO|todo)\b", re.IGNORECASE)
 
 
 def check_citations(raw, lm, fname, bib_keys: set[str] | None, kind: str) -> list[Finding]:
@@ -595,7 +595,7 @@ def lint_files(paths: list[Path], context: list[Path] | None = None, bib: list[P
         if max_words and st.words > max_words:
             report.findings.append(Finding(str(p), 1, "review", "over-length", f"{st.words} words",
                                            f"Over the {max_words}-word limit."))
-        acr.scan(prose, lm, str(p))
+        acr.scan(_sub_keep(_PLACEHOLDER, " ", prose), lm, str(p))  # "CITE" in a placeholder is not an acronym
         report.stats.append(st)
         if kind == "docx":
             for f in report.findings[first:]:

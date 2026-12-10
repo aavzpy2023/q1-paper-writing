@@ -1,0 +1,15 @@
+id,value_as_written,quantity,source_file,sheet,locator,macro,used_in,note
+V1,0.74 ± 0.03,R² mean ± SD; random forest; scaffold split,../study/model_metrics.csv,-,"row random_forest_ecfp4/scaffold; r2_mean, r2_sd",-,Discussion ¶1,the draft said 0.76: corrected
+V2,10,outer folds,../study/model_metrics.csv,-,column outer_folds,-,Discussion ¶1,
+V3,0.61 ± 0.04,R² mean ± SD; ridge; scaffold split,../study/model_metrics.csv,-,"row ridge_ecfp4/scaffold; r2_mean, r2_sd",-,Discussion ¶1,
+V4,0.004,Holm-adjusted p; Wilcoxon; scaffold split,../study/paired_tests.csv,-,row scaffold; p_holm,-,Discussion ¶1,
+V5,0.83 ± 0.02,R² mean ± SD; random forest; random split,../study/model_metrics.csv,-,"row random_forest_ecfp4/random; r2_mean, r2_sd",-,Discussion ¶1,
+V6,0.70 ± 0.03,R² mean ± SD; ridge; random split,../study/model_metrics.csv,-,"row ridge_ecfp4/random; r2_mean, r2_sd",-,Discussion ¶1,
+V7,0.09,R² lost from random to scaffold split; random forest,../study/model_metrics.csv,-,V5 - V1 = 0.83 - 0.74,-,Discussion ¶2,derived
+V8,46,compounds outside the domain,../study/applicability_domain.csv,-,row outside_domain; n,-,Discussion ¶3,
+V9,0.3,Tanimoto threshold of the domain,../study/README.md,-,section 'What the authors did',-,Discussion ¶3,method setting
+V10,1.62,RMSE outside the domain (log units),../study/applicability_domain.csv,-,row outside_domain; rmse,-,Discussion ¶3,
+V11,twice,ratio of RMSE outside / inside,../study/applicability_domain.csv,-,1.62 / 0.78 = 2.08,-,Discussion ¶3,derived
+V12,0.78,RMSE inside the domain (log units),../study/applicability_domain.csv,-,row inside_domain; rmse,-,Discussion ¶3,
+V13,813,compounds inside the domain,../study/applicability_domain.csv,-,row inside_domain; n,-,Discussion ¶3,
+V14,859,compounds in the data set,../study/applicability_domain.csv,-,813 + 46,-,Discussion ¶4,derived

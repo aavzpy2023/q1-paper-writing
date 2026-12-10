@@ -1,0 +1,34 @@
+lint_prose: 1 file(s), 164 words, 10 sentences
+
+BLOCKING (12)
+  before.md:3  [delve] "delve" - Say what was done: examined, measured, compared, tested.
+  before.md:3  [underscore] "underscores" - State the consequence; 'this underscores' adds nothing.
+  before.md:3  [pivotal] "pivotal" - Say what depends on it and how much.
+  before.md:3  [crucial] "crucial" - Say why: what fails without it. Do not swap in 'critical' or 'essential'.
+  before.md:3  [intricate] "intricate" - Say what makes it hard.
+  before.md:3  [groundbreaking] "revolutionized" - Delete; let the result carry the weight.
+  before.md:3  [recent-years] "In recent years" - Open with the specific fact, dated and cited.
+  before.md:5  [showcase] "showcases" - show, report, or just state the result.
+  before.md:5  [pave-way] "paving the way" - Name the specific next step it enables.
+  before.md:7  [worth-noting] "it is important to note" - Delete the frame; state the fact.
+  before.md:7  [shed-light] "shed light" - State what was found.
+  before.md:7  [holds-promise] "hold great promise" - Say what was shown and what remains untested.
+
+REVIEW (11)
+  before.md:1  [monotone-rhythm] "cv 0.21" - Sentence lengths barely vary (mean 18.1, sd 3.8); mix short statements of findings with longer explanatory sentences.
+  before.md:3  [robust] "robust" - Say what was varied and how little the result moved (e.g. 'R2 varied by 0.02 across seeds'). Keep only the technical sense (robust regression, robust standard errors).
+  before.md:3  [significant] "significantly" - Reserve for statistical significance and give the test and p. Otherwise: large, substantial, or the number.
+  before.md:3  [notably] "Notably" - Delete or say why it matters.
+  before.md:3  [connector-density] "5/10 sentences" - Too many sentence-initial connectors (lines 3, 5, 5, 5, 7). Most can go.
+  before.md:5  [novel] "novel" - Novelty is shown by contrast with named prior work, not by the adjective.
+  before.md:5  [comprehensive] "comprehensive" - Say what was covered (n datasets, n methods).
+  before.md:5  [leverage] "leverages" - use, exploit. Keep the regression-diagnostic sense (leverage, Williams plot).
+  before.md:5  [connector-chain] "Furthermore" - Two sentences in a row open with a connector; let the logic carry the link.
+  before.md:5  [connector-chain] "Additionally" - Two sentences in a row open with a connector; let the logic carry the link.
+  before.md:5  [uncited-attribution] "previous studies" - Attributes a claim to others without a citation: cite the source, or write [CITE: ...] if it is not in the project.
+
+INFO (1)
+  before.md:3  [bare-demonstrative] "This underscores" - Name the noun: 'This drop shows', not 'This shows'.
+
+STATS
+  before.md: lang en, 164 words, 10 sentences, length mean 18.1 sd 3.8 (cv 0.21), dashes 0.0/1000 words, sentence-initial connectors 5

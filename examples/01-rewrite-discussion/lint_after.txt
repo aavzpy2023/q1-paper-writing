@@ -1,0 +1,7 @@
+lint_prose: 1 file(s), 255 words, 14 sentences
+
+INFO (1)
+  after.md:9  [placeholder] "[CITE: published comparison of fingerprint models and graph neural networks on s" - Placeholder left for the authors to fill.
+
+STATS
+  after.md: lang en, 255 words, 14 sentences, length mean 19.5 sd 9.7 (cv 0.5), dashes 0.0/1000 words, sentence-initial connectors 0

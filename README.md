@@ -102,6 +102,23 @@ manuscript is written in the journal's.
 
 ---
 
+## 🔎 See it work
+
+[`examples/`](examples/) has three real runs on a fictitious study, with every lint report and
+output file the scripts produced:
+
+- **[A generated Discussion, rewritten](examples/01-rewrite-discussion/)**: 12 blocking lint
+  findings down to 0, plus four content errors a wording fix would miss (a wrong R², an unnamed
+  test, an overclaim the data contradict, an uncited attribution).
+- **[A Word file with Zotero citations](examples/02-word-tracked-changes/)**: polished as
+  tracked changes, citations intact, and a change that would have deleted one refused.
+- **[A Spanish draft, written up in English](examples/03-spanish-draft-to-english/)**: the
+  Spanish lint, the English Results, and `paper_idea.md` with the terms in both languages.
+
+<img src="examples/02-word-tracked-changes/preview.png" alt="Tracked changes next to intact Zotero citations" width="520">
+
+---
+
 ## 🧩 Works well with paper-template
 
 **[paper-template](https://github.com/aavzpy2023/paper_template)** is a free LaTeX template

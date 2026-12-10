@@ -265,3 +265,10 @@ def test_decimal_comma_typed_values_in_spanish_latex(tmp_path):
     r = lint(tmp_path, tex, name="es.tex", numbers=True)
     typed = sorted(f.match for f in r.findings if f.rule == "typed-value")
     assert typed == ["0,74", "0{,}81", "85,2\\%"]
+
+
+def test_placeholders_are_reported_and_not_taken_for_acronyms(tmp_path):
+    text = "The rate rose [CITE: source of the rate] to [VALUE: rate, from Table 2] for [NAME: assay].\n"
+    r = lint(tmp_path, text, name="p.md")
+    assert "acronym-undefined" not in rules(r)
+    assert rules(r).count("placeholder") == 3

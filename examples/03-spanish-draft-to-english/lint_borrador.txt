@@ -1,0 +1,21 @@
+lint_prose: 1 file(s), 118 words, 7 sentences
+
+BLOCKING (4)
+  borrador.md:3  [cabe-destacar] "cabe destacar" - Si importa, dilo y di por qué; la frase que lo anuncia sobra.
+  borrador.md:3  [papel-clave] "juega un papel crucial" - Di qué hace y cuánto pesa (p. ej., 'explica el 40 % de la varianza').
+  borrador.md:3  [crucial] "crucial" - Di por qué: qué falla sin ello. No lo cambies por 'fundamental' ni 'esencial'.
+  borrador.md:5  [allanar-camino] "sientan las bases" - Di qué permitirá hacer, y a quién.
+
+REVIEW (6)
+  borrador.md:3  [en-este-sentido] "En este sentido" - Conector vacío: quítalo y deja que el contenido haga el enlace.
+  borrador.md:3  [ultimos-anios] "En los últimos años" - Fecha el periodo y cita la tendencia.
+  borrador.md:3  [atención] "ha cobrado gran relevancia" - Cita el trabajo que lo muestra, o empieza por el problema.
+  borrador.md:3  [connector-chain] "Además" - Two sentences in a row open with a connector; let the logic carry the link.
+  borrador.md:5  [no-solo] "no solo es preciso, sino también" - 'No solo… sino también' repetido suena generado; di las dos cosas en orden.
+  borrador.md:5  [connector-chain] "En definitiva" - Two sentences in a row open with a connector; let the logic carry the link.
+
+INFO (1)
+  borrador.md:3  [bare-demonstrative] "Esto demuestra" - Name the noun: 'This drop shows', not 'This shows'.
+
+STATS
+  borrador.md: lang es, 118 words, 7 sentences, length mean 19.5 sd 10.0 (cv 0.51), dashes 0.0/1000 words, sentence-initial connectors 4
