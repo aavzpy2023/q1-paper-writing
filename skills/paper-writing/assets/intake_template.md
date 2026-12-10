@@ -10,8 +10,10 @@
 | English variant | US / UK | |
 | Section(s) requested | | user |
 | Mode | draft / rewrite / polish | |
-| Input format | Word / Markdown / LaTeX (+ macros?) / data only (CSV, Excel) | |
-| Output format | Word / Markdown / LaTeX | user |
+| Input format | Word / Google Docs / Markdown / LaTeX (+ macros?) / data only (CSV, Excel) | |
+| Output format | Word / Google Docs / Markdown / LaTeX | user |
+| Citation tool | Zotero / Mendeley / EndNote / Paperpile / BibTeX / pandoc / typed by hand | |
+| Delivery | in place (git) / revised copy with tracked changes / change table only | |
 | Git-tracked | yes (commit <sha>) / no | |
 
 ## Venue requirements (checked <date> at <URL>, or "generic: not checked")

@@ -43,7 +43,9 @@ gap. It never lowers the writing, and it never inflates a claim.
 
 - **Every section**: title, abstract, introduction, methods, results, discussion, conclusions,
   captions, declarations, cover letter, or the whole manuscript.
-- **Any format**: Word, Markdown or LaTeX, with results from CSV or Excel. Template-agnostic.
+- **Your format, your reference manager**: Word, Google Docs, Markdown/Quarto or LaTeX, with
+  results from CSV or Excel. Citations inserted by Zotero, Mendeley, EndNote or Paperpile are
+  never retyped, so your bibliography keeps working (see the table below).
 - **Nothing invented.** A missing value, citation or name becomes a visible placeholder
   (`[VALUE: …]`, `[CITE: …]`) instead of something plausible.
 - **Minimal edits when you have already revised**: polish mode changes only what needs it, so
@@ -74,6 +76,17 @@ REVIEW (5)
 ```
 
 The linter is a style rule, not an AI detector, and the skill never presents it as one.
+
+### How your changes come back
+
+| You write in | You get back | Citations |
+|---|---|---|
+| **Word** | `paper_revised.docx` with tracked changes (author "paper-writing"), your file untouched | Zotero, Mendeley and EndNote fields are kept; `check_docx_fields.py` blocks delivery if one was lost |
+| **Google Docs** | a change table (exact original, proposal, reason) to apply in Suggesting mode, so co-authors see suggestions | Zotero and Paperpile links are never edited |
+| **LaTeX / Markdown** under git | edits in place: the diff is the review | `\cite{}` / `[@key]` only with keys in your `.bib` |
+
+New citations the text needs are marked `[CITE: Author Year - what it supports]`, for you to
+insert with your reference manager. The skill never types one in.
 
 Works in English and Spanish: *"escribe la discusión"*, *"que no suene a IA"*, *"¿a qué
 cuartil lo mando?"*.

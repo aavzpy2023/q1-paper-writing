@@ -189,7 +189,8 @@ def test_cited_attribution_not_flagged(tmp_path):
     num = lint(tmp_path, "It has been shown that the gap closes [3, 4].\n", name="b.md")
     ay = lint(tmp_path, "It is well known that the gap closes (Lee and Park, 2019).\n", name="c.md")
     ph = lint(tmp_path, "Several studies found the same [CITE: closing gap].\n", name="d.md")
-    for r in (tex, md, num, ay, ph):
+    pandoc = lint(tmp_path, "It has been shown that the gap closes [@lee2019; @park2020].\n", name="e.qmd")
+    for r in (tex, md, num, ay, ph, pandoc):
         assert "uncited-attribution" not in rules(r)
 
 
