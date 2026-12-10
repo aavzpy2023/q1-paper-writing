@@ -1,6 +1,6 @@
 ---
 name: paper-writing
-description: Write, rewrite or polish any section of a scientific paper (title, abstract, intro, methods, results, discussion, conclusions, captions, declarations, cover letter, whole manuscript) with Q1-level prose, calibrated to the venue quartile (Q1-Q4 or CORE A*-C), the one required input. Works from Word, Google Docs, Markdown or LaTeX plus CSV/Excel results, template-agnostic, keeps Zotero/Mendeley/EndNote citations; polishes author-revised text with minimal, reviewable changes; in assess mode estimates the quartile and journals the evidence can reach. Keeps numbers and citations traceable and lints for LLM-sounding prose ("delve", "crucial", "Moreover" chains). Use whenever the user asks to write, redo, improve or de-robotise part of a paper or thesis, or where to submit - "escribe la discusion", "mejora la redaccion", "que no suene a IA", "a que cuartil lo mando" - even with no quartile given (then ask). Not for reviewing a manuscript (q1-peer-review), auditing code (science-code-audit), or answering reviewers.
+description: Write, rewrite or polish any section of a scientific paper, or all of it (title, abstract, intro, methods, results, discussion, conclusions, captions, declarations, cover letter), in Q1-level prose, calibrated to the venue quartile (Q1-Q4 or CORE A*-C). Works from Word, Google Docs, Markdown or LaTeX plus CSV/Excel results, keeps Zotero/Mendeley/EndNote citations, turns a draft in another language into an English paper; polishes author-revised text with minimal, reviewable changes; in assess mode estimates the quartile and journals the evidence can reach. Keeps numbers traceable and lints for LLM-sounding prose ("delve", "crucial", "Moreover" chains). Use whenever the user asks to write, redo, improve or de-robotise part of a paper or thesis, or where to submit - "escribe la discusion", "que no suene a IA", "pasalo al ingles", "a que cuartil lo mando" - even with no quartile given (then ask). Not for reviewing a manuscript (q1-peer-review), auditing code (science-code-audit), or answering reviewers.
 ---
 
 # Paper Writing
@@ -115,7 +115,9 @@ repository, not what the paper says.
   `assess` mode, offer once to create it from `assets/paper_idea_template.md`.
   Fill it only with what the user said or the project shows, and leave the
   rest as the template's prompts. If the user declines, don't offer again in
-  that project.
+  that project. Writing a paper from a draft in another language is the
+  best moment to offer it: the draft's claims, story and terms are already
+  being extracted (`references/languages.md` §3, step 6).
 - **Keep it current as the work goes.** Update it when a decision is
   settled, not at the end of the session:
   - the tier after the mismatch protocol (Phase 1);
@@ -167,7 +169,9 @@ as the recommended option instead.
 | `assess` | "where can I send this?", "what quartile is it?", "which journal?" | 0, 1, then `references/venue_selection.md`; no text is edited |
 
 Pick the mode from the request ("mejora / pule / corrige la redacción / que no suene a IA" → `polish`;
-"escribe / redacta / reescribe" → `write`), state it in one line, and continue.
+"escribe / redacta / reescribe" → `write`), state it in one line, and continue. A draft in a language
+other than the manuscript's ("pásalo al inglés", "tengo el borrador en español") is `write`: the draft
+is content, not wording (`references/languages.md` §3).
 
 The skill writes the paper's content, not its layout. Fitting it to a journal
 template is the authors' job afterwards, so don't spend effort on class
@@ -202,6 +206,8 @@ rest and state it in one line so the user can correct it:
   `IEEEtran`/`llncs`/`acmart` mostly proceedings).
 - **Article type**: default research article.
 - **Field**: from the content.
+- **Manuscript language**: the venue's, not the user's; almost always
+  English at Q1-Q2 (`references/languages.md` §2).
 - **English variant**: from existing spelling, or the venue. Default US.
 
 If a venue is named and web search is available, check its guide for
@@ -261,9 +267,10 @@ smallest change that makes the prose read at Q1 level. It is not a rewrite.
    citation.
 5. Deliver the changes so each one can be accepted or rejected:
    - **Word**: a revised copy (`<name>_revised.docx`) with tracked changes,
-     made as `references/formats.md` §5 says and passed through
-     `check_docx_fields.py`. If the gate fails, deliver the change table
-     alone. Never overwrite the authors' file.
+     written by `scripts/docx_tracked_changes.py` from the change table
+     (`references/formats.md` §5). It refuses any change that would touch a
+     citation or field; those go in the change table. Never overwrite the
+     authors' file.
    - **Google Docs**: the change table, for the author to apply in
      Suggesting mode. Write into the document only if the user asks
      (`references/formats.md` §6).
@@ -346,7 +353,7 @@ part of that.
 - **Where**: in the chosen output format.
   - An existing file under git is edited in place; the diff is the review.
   - An existing Word file is never overwritten: write `<name>_revised.docx`
-    following `references/formats.md` §5.
+    with `scripts/docx_tracked_changes.py` (`references/formats.md` §5).
   - A Google Doc is not written into: new text goes to a draft the author
     pastes in Suggesting mode, unless the user asks otherwise (§6).
   - New text goes to `<workdir>/drafts/<section>.<docx|md|tex>`.
@@ -466,4 +473,6 @@ In every mode, the report lists every placeholder left in the text, so the
 authors can fill each one from a real source.
 
 Write the notes and the report in the language the user writes to you in,
-and the manuscript text in the manuscript's language.
+and the manuscript text in the manuscript's language (`references/languages.md`
+§1). When the manuscript is not in English or Spanish, say that the lint ran
+its language-neutral checks only.

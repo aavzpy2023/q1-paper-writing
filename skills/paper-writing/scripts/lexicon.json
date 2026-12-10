@@ -1,4 +1,5 @@
 {
+ "language": "en",
  "_doc": "Rules for lint_prose.py. level: blocking = always rewrite; review = rewrite unless the word carries a technical sense or its claim is evidenced in the same sentence. 'allow' is a regex tested (case-insensitive) on the sentence that holds the match; when it matches, the hit is dropped. 'say' tells the writer what to put instead. Patterns are case-insensitive regexes over LaTeX-stripped text.",
  "rules": [
   {
@@ -490,6 +491,8 @@
   "allows",
   "enables"
  ],
+ "bare_demonstratives": ["This", "These", "That", "Those"],
+ "adjective_triad": "\\b[A-Za-z-]+(?:ive|al|ous|ful|ic|ent|ant|able|ible|less|ary),\\s+[A-Za-z-]+(?:ive|al|ous|ful|ic|ent|ant|able|ible|less|ary),?\\s+(?:and|or)\\s+[A-Za-z-]+(?:ive|al|ous|ful|ic|ent|ant|able|ible|less|ary)\\b",
  "known_acronyms": [
   "DNA",
   "RNA",

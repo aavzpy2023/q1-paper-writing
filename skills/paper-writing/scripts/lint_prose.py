@@ -4,14 +4,20 @@ plus the mechanical checks a careful co-author would make before submission.
 
 Usage:
     lint_prose.py FILE [FILE ...] [--context FILE ...] [--bib REFS.bib ...]
-                  [--numbers] [--known ACR,ACR] [--max-words N] [--json OUT]
+                  [--numbers] [--known ACR,ACR] [--max-words N] [--lang auto|en|es|other]
+                  [--json OUT]
 
 FILE: .tex, .docx, .md/.qmd/.Rmd or .txt, in reading order (acronym definitions carry
 over from one file to the next). --context files are scanned for acronym
 definitions only (e.g. the Introduction when linting the Discussion).
 
+Language: each file's language is detected from its function words (--lang
+forces one). English uses lexicon.json, Spanish lexicon_es.json. Any other
+language gets the language-neutral checks only (structure statistics,
+citations, placeholders, acronyms, numbers), and the report says so.
+
 Checks:
-  lexicon      rules in lexicon.json; 'blocking' ones are always rewritten,
+  lexicon      rules in lexicon.json (English) or lexicon_es.json (Spanish); 'blocking' ones are always rewritten,
                'review' ones unless used in their technical sense
   structure    sentence-initial connector chains, em-dash density, adjective
                triads, paragraph-closing summary sentences, bare "This shows",
@@ -40,6 +46,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 LEXICON_PATH = Path(__file__).with_name("lexicon.json")
+LEXICON_FILES = {"en": LEXICON_PATH, "es": Path(__file__).with_name("lexicon_es.json")}
 LEVELS = ("blocking", "review", "info")
 LONG_SENTENCE = 40
 MIN_STAT_WORDS = 4
@@ -58,6 +65,7 @@ class Finding:
 @dataclass
 class FileStats:
     file: str
+    lang: str = "en"
     words: int = 0
     sentences: int = 0
     mean_len: float = 0.0
@@ -81,7 +89,49 @@ def load_lexicon(path: Path = LEXICON_PATH) -> dict:
     for rule in lex["rules"]:
         rule["_re"] = re.compile(rule["pattern"], re.IGNORECASE)
         rule["_allow"] = re.compile(rule["allow"], re.IGNORECASE) if rule.get("allow") else None
+    lex["_triad"] = re.compile(lex["adjective_triad"], re.IGNORECASE) if lex.get("adjective_triad") else None
     return lex
+
+
+# A language with no lexicon keeps every check that does not depend on vocabulary.
+NEUTRAL_LEXICON = {"language": "other", "rules": [], "connectors": [], "paragraph_closers": [],
+                   "bare_demonstratives": [], "bare_demonstrative_verbs": [], "_triad": None}
+_LEXICON_CACHE: dict[str, dict] = {}
+
+
+def lexicon_for(lang: str) -> dict:
+    if lang not in LEXICON_FILES:
+        return NEUTRAL_LEXICON
+    if lang not in _LEXICON_CACHE:
+        _LEXICON_CACHE[lang] = load_lexicon(LEXICON_FILES[lang])
+    return _LEXICON_CACHE[lang]
+
+
+# Function words that are frequent in one language and rare in the others. Portuguese, French and German
+# are detected only so that their text is not linted with the Spanish or English vocabulary.
+_FUNCTION_WORDS = {
+    "en": {"the", "of", "and", "to", "is", "that", "for", "with", "are", "was", "were", "this", "by", "which",
+           "from", "be", "have", "has", "an", "these", "than"},
+    "es": {"el", "los", "las", "del", "y", "con", "una", "es", "más", "al", "sus", "este", "esta", "también",
+           "fue", "son", "está", "han", "sido", "según", "pero", "cuando", "muy", "lo"},
+    "pt": {"não", "uma", "com", "os", "do", "da", "dos", "das", "em", "ao", "pelo", "pela", "são", "foi",
+           "também", "é", "seu", "sua", "mais", "nos", "nas", "numa"},
+    "fr": {"le", "les", "des", "du", "et", "est", "une", "pour", "dans", "sur", "pas", "qui", "ce", "cette",
+           "sont", "avec", "été", "aux", "ont"},
+    "de": {"der", "die", "das", "und", "ist", "nicht", "mit", "ein", "eine", "für", "auf", "werden", "wurde",
+           "sind", "dem", "den", "von", "zu", "auch"},
+}
+
+
+def detect_language(prose: str) -> str:
+    """Language code with the most function-word hits; English when there is no evidence or a tie."""
+    counts = {lang: 0 for lang in _FUNCTION_WORDS}
+    for tok in _WORD.findall(prose.lower()):
+        for lang, vocab in _FUNCTION_WORDS.items():
+            if tok in vocab:
+                counts[lang] += 1
+    best = max(counts, key=lambda k: (counts[k], k == "en"))
+    return best if counts[best] > counts["en"] else "en"
 
 
 # Text normalisation. Every substitution keeps the newline count of what it
@@ -242,10 +292,19 @@ def to_prose(text: str, kind: str) -> str:
 # Segmentation
 
 _ABBREV = re.compile(
-    r"\b(?:e\.g|i\.e|et al|Fig|Figs|Eq|Eqs|vs|cf|approx|ca|No|Ref|Refs|Tab|Sect|Sec|resp|Dr|Prof|etc|viz|Suppl|Ch|pp|vol)\.",
+    r"\b(?:e\.g|i\.e|et al|Fig|Figs|Eq|Eqs|vs|cf|approx|ca|No|Ref|Refs|Tab|Sect|Sec|resp|Dr|Prof|etc|viz|Suppl|Ch|pp|vol"
+    r"|p\. ej|aprox|Ec|Ecs|núm|pág|págs|Dra|Sra|Sr)\.",
 )
-_SENT_END = re.compile(r"[.!?][\"')\]]*\s+(?=[\"'(\[]?[A-Z0-9])")
-_WORD = re.compile(r"[A-Za-z][A-Za-z'\u2019-]*")
+_SENT_END = re.compile(r"[.!?\u2026][\"')\]\u00bb\u201d\u2019]*\s+")
+_SENT_OPENERS = "\"'([\u00bf\u00a1\u00ab\u201c\u2018"
+_WORD = re.compile(r"[^\W\d_](?:[^\W\d_]|['\u2019-])*")
+
+
+def _opens_sentence(block: str, at: int) -> bool:
+    """A sentence starts at `at` if, after any opening quote, bracket, ¿ or ¡, it begins with a capital or a digit."""
+    while at < len(block) and block[at] in _SENT_OPENERS:
+        at += 1
+    return at < len(block) and (block[at].isupper() or block[at].isdigit())
 
 
 @dataclass
@@ -263,7 +322,7 @@ def segment(prose: str) -> list[Sentence]:
         p_start = pm.start()
         block = pm.group(0)
         cut = 0
-        bounds = [m.end() for m in _SENT_END.finditer(block)] + [len(block)]
+        bounds = [m.end() for m in _SENT_END.finditer(block) if _opens_sentence(block, m.end())] + [len(block)]
         for b in bounds:
             raw = block[cut:b]
             s_text = prose[p_start + cut:p_start + b].strip()
@@ -287,10 +346,6 @@ def words(s: str) -> int:
 
 
 # Checks
-
-_ADJ = r"[A-Za-z-]+(?:ive|al|ous|ful|ic|ent|ant|able|ible|less|ary)"
-_TRIAD = re.compile(rf"\b{_ADJ},\s+{_ADJ},?\s+(?:and|or)\s+{_ADJ}\b", re.IGNORECASE)
-
 
 def _sentence_at(sentences: list[Sentence], starts: list[int], offset: int) -> Sentence | None:
     i = bisect.bisect_right(starts, offset) - 1
@@ -330,16 +385,26 @@ def check_attribution(sentences, lm, fname, lex) -> list[Finding]:
     return out
 
 
+def _opening(phrases: list[str] | None) -> re.Pattern | None:
+    """Sentence-initial match for any of the phrases, or None when the language has none."""
+    if not phrases:
+        return None
+    return re.compile(r"^[\"'(\u00bf\u00a1\u00ab]?(?:%s)\b" % "|".join(map(re.escape, phrases)))
+
+
 def check_structure(prose, sentences, lm, fname, lex, stats: FileStats) -> list[Finding]:
     out: list[Finding] = []
-    conn = re.compile(r"^[\"'(]?(?:%s)\b" % "|".join(map(re.escape, lex["connectors"])))
-    closers = re.compile(r"^[\"'(]?(?:%s)\b" % "|".join(map(re.escape, lex["paragraph_closers"])))
-    bare = re.compile(r"^(?:This|These|That|Those)\s+(?:%s)\b" % "|".join(lex["bare_demonstrative_verbs"]))
+    conn = _opening(lex.get("connectors"))
+    closers = _opening(lex.get("paragraph_closers"))
+    bare = None
+    if lex.get("bare_demonstratives") and lex.get("bare_demonstrative_verbs"):
+        bare = re.compile(r"^(?:%s)\s+(?:%s)\b" % ("|".join(map(re.escape, lex["bare_demonstratives"])),
+                                                   "|".join(map(re.escape, lex["bare_demonstrative_verbs"]))))
 
-    conn_hits = [s for s in sentences if conn.search(s.text)]
+    conn_hits = [s for s in sentences if conn and conn.search(s.text)]
     stats.connectors = len(conn_hits)
     for a, b in zip(sentences, sentences[1:]):
-        if conn.search(a.text) and conn.search(b.text) and a.para == b.para:
+        if conn and conn.search(a.text) and conn.search(b.text) and a.para == b.para:
             out.append(Finding(fname, lm.line(b.start), "review", "connector-chain", b.text.split()[0],
                                "Two sentences in a row open with a connector; let the logic carry the link."))
     if len(sentences) >= 8 and len(conn_hits) / len(sentences) > 0.12:
@@ -356,7 +421,7 @@ def check_structure(prose, sentences, lm, fname, lex, stats: FileStats) -> list[
                            f"{len(dashes)} dashes / {stats.words} words",
                            f"Dash-heavy prose reads as generated (lines {lines}). Use commas, parentheses or two sentences."))
 
-    for m in _TRIAD.finditer(prose):
+    for m in (lex["_triad"].finditer(prose) if lex.get("_triad") else ()):
         out.append(Finding(fname, lm.line(m.start()), "review", "adjective-triad", m.group(0),
                            "Three stacked adjectives: keep the one the evidence supports."))
 
@@ -364,13 +429,13 @@ def check_structure(prose, sentences, lm, fname, lex, stats: FileStats) -> list[
     for s in sentences:
         by_para.setdefault(s.para, []).append(s)
     for group in by_para.values():
-        if len(group) >= 3 and closers.search(group[-1].text):
+        if closers and len(group) >= 3 and closers.search(group[-1].text):
             out.append(Finding(fname, lm.line(group[-1].start), "review", "summary-closer", group[-1].text.split(",")[0],
                                "Paragraph ends by summarising itself; end on the point instead."))
 
     long_ones = []
     for s in sentences:
-        m = bare.search(s.text)
+        m = bare.search(s.text) if bare else None
         if m and s.text[m.end():m.end() + 1] != ",":
             out.append(Finding(fname, lm.line(s.start), "info", "bare-demonstrative", m.group(0),
                                "Name the noun: 'This drop shows', not 'This shows'."))
@@ -478,7 +543,7 @@ class AcronymTracker:
         return out
 
 
-def check_numbers(raw_nocomments: str, fname: str) -> list[Finding]:
+def check_numbers(raw_nocomments: str, fname: str, decimal_comma: bool = False) -> list[Finding]:
     t = raw_nocomments
     t = _sub_keep(r"\\begin\{(tabular\w*|longtable|tabu)\*?\}.*?\\end\{\1\*?\}", " ", t, re.DOTALL)
     t = _sub_keep(r"\\(?:includegraphics|label|ref|eqref|cref|Cref|autoref|pageref|[a-zA-Z]*cite[a-zA-Z]*|url|href|input|"
@@ -488,7 +553,10 @@ def check_numbers(raw_nocomments: str, fname: str) -> list[Finding]:
     t = _sub_keep(r"\d*\.?\d+\s*(?:pt|cm|mm|em|ex|in|bp)\b|\d*\.?\d+\s*\\(?:textwidth|linewidth|columnwidth|textheight)", " ", t)
     lm = LineMap(t)
     out = []
-    for m in re.finditer(r"(?<![\w.])\d+(?:\.\d+)?\s*\\%|(?<![\w.\\])\d+\.\d+(?![\w.])", t):
+    # Spanish-language journals write 0,74 (or 0{,}74 in LaTeX, so the comma is not followed by a space).
+    sep, before = (r"(?:\.|,|\{,\})", r"\w.,") if decimal_comma else (r"\.", r"\w.")
+    pattern = rf"(?<![{before}])\d+(?:{sep}\d+)?\s*\\%|(?<![{before}\\])\d+{sep}\d+(?![\w.])"
+    for m in re.finditer(pattern, t):
         out.append(Finding(fname, lm.line(m.start()), "review", "typed-value", m.group(0),
                            "Typed value: take it from the generated macro, or confirm its source."))
     return out
@@ -496,11 +564,15 @@ def check_numbers(raw_nocomments: str, fname: str) -> list[Finding]:
 
 def lint_files(paths: list[Path], context: list[Path] | None = None, bib: list[Path] | None = None,
                numbers: bool = False, known: set[str] | None = None, max_words: int | None = None,
-               lexicon: dict | None = None) -> Report:
-    lex = lexicon or load_lexicon()
+               lexicon: dict | None = None, lang: str = "auto") -> Report:
+    """`lexicon`, when given, is used for every file; otherwise each file gets the lexicon of `lang`,
+    or of its detected language when `lang` is "auto"."""
     report = Report()
     bib_keys = read_bib_keys(bib) if bib else None
-    acr = AcronymTracker(set(lex.get("known_acronyms", [])) | (known or set()))
+    known_all = set().union(*(lexicon_for(code).get("known_acronyms", []) for code in LEXICON_FILES))
+    if lexicon:
+        known_all |= set(lexicon.get("known_acronyms", []))
+    acr = AcronymTracker(known_all | (known or set()))
     for p in context or []:
         raw = read_source(p)
         acr.scan(to_prose(raw, kind_of(p)), LineMap(raw), str(p), report_uses=False)
@@ -509,15 +581,17 @@ def lint_files(paths: list[Path], context: list[Path] | None = None, bib: list[P
         kind = kind_of(p)
         first = len(report.findings)
         prose = to_prose(raw, kind)
+        file_lang = lexicon.get("language", "en") if lexicon else (detect_language(prose) if lang == "auto" else lang)
+        lex = lexicon or lexicon_for(file_lang)
         lm = LineMap(prose)
         sentences = segment(prose)
-        st = FileStats(str(p), words=words(prose), sentences=len(sentences))
+        st = FileStats(str(p), lang=file_lang, words=words(prose), sentences=len(sentences))
         report.findings += check_lexicon(prose, sentences, lm, str(p), lex)
         report.findings += check_structure(prose, sentences, lm, str(p), lex, st)
         report.findings += check_attribution(sentences, lm, str(p), lex)
         report.findings += check_citations(raw if kind != "tex" else strip_comments_tex(raw), LineMap(raw), str(p), bib_keys, kind)
         if numbers and kind == "tex":
-            report.findings += check_numbers(strip_comments_tex(raw), str(p))
+            report.findings += check_numbers(strip_comments_tex(raw), str(p), bool(lex.get("decimal_comma")))
         if max_words and st.words > max_words:
             report.findings.append(Finding(str(p), 1, "review", "over-length", f"{st.words} words",
                                            f"Over the {max_words}-word limit."))
@@ -551,7 +625,8 @@ def format_report(report: Report) -> str:
     lines.append("\nSTATS")
     for s in report.stats:
         per_k = s.em_dashes * 1000 / s.words if s.words else 0
-        lines.append(f"  {s.file}: {s.words} words, {s.sentences} sentences, length mean {s.mean_len} "
+        lang = s.lang if s.lang in LEXICON_FILES else f"{s.lang} (no lexicon: language-neutral checks only)"
+        lines.append(f"  {s.file}: lang {lang}, {s.words} words, {s.sentences} sentences, length mean {s.mean_len} "
                      f"sd {s.sd_len} (cv {s.cv_len}), dashes {per_k:.1f}/1000 words, "
                      f"sentence-initial connectors {s.connectors}")
     return "\n".join(lines)
@@ -565,6 +640,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--numbers", action="store_true", help="flag typed decimals/percentages (macro-driven projects)")
     ap.add_argument("--known", default="", help="comma-separated acronyms that need no definition")
     ap.add_argument("--max-words", type=int, default=None)
+    ap.add_argument("--lang", default="auto", help="auto (default), en, es, or any other code for neutral checks")
     ap.add_argument("--json", type=Path, default=None)
     args = ap.parse_args(argv)
     missing = [p for p in [*args.files, *args.context, *(args.bib or [])] if not p.is_file()]
@@ -572,7 +648,7 @@ def main(argv: list[str] | None = None) -> int:
         print("not found: " + ", ".join(map(str, missing)), file=sys.stderr)
         return 2
     known = {k.strip() for k in args.known.split(",") if k.strip()}
-    report = lint_files(args.files, args.context, args.bib, args.numbers, known, args.max_words)
+    report = lint_files(args.files, args.context, args.bib, args.numbers, known, args.max_words, lang=args.lang)
     print(format_report(report))
     if args.json:
         args.json.write_text(json.dumps({"findings": [asdict(f) for f in report.findings],

@@ -7,6 +7,8 @@
 | Venue | name or "not chosen" | |
 | Article type | research article / short communication / methods / review / data paper | |
 | Field | | |
+| Manuscript language | the venue's (English at almost every Q1-Q2 journal) | |
+| Draft language | same / Spanish / ... (a draft in another language is content, not wording) | |
 | English variant | US / UK | |
 | Section(s) requested | | user |
 | Mode | draft / rewrite / polish | |

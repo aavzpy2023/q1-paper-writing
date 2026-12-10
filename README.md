@@ -46,6 +46,11 @@ gap. It never lowers the writing, and it never inflates a claim.
 - **Your format, your reference manager**: Word, Google Docs, Markdown/Quarto or LaTeX, with
   results from CSV or Excel. Citations inserted by Zotero, Mendeley, EndNote or Paperpile are
   never retyped, so your bibliography keeps working (see the table below).
+- **Write in your language, publish in English**: give it your draft in Spanish (or any
+  language) and it writes the English paper from it: written fresh rather than translated
+  sentence by sentence, with a glossary of the technical terms for you to confirm. The
+  claims, story and confirmed terms go into `paper_idea.md` (with your permission), so every
+  later section uses the same English terms.
 - **Nothing invented.** A missing value, citation or name becomes a visible placeholder
   (`[VALUE: …]`, `[CITE: …]`) instead of something plausible.
 - **Minimal edits when you have already revised**: polish mode changes only what needs it, so
@@ -55,8 +60,11 @@ gap. It never lowers the writing, and it never inflates a claim.
   only with what you decided or confirmed.
 - **Assess mode**: which quartile can this evidence realistically target, which gaps would
   raise it, and 4–6 candidate journals with sourced quartiles.
-- **A prose linter** based on measured excess vocabulary in post-2023 papers
-  (Kobak et al., 2025; Liang et al., 2024):
+- **A prose linter in English and Spanish.** The English list follows measured excess
+  vocabulary in post-2023 papers (Kobak et al., 2025; Liang et al., 2024). The Spanish list
+  ("cabe destacar", "juega un papel crucial", "en este sentido", "arroja luz sobre"…) is a
+  style judgement, since no equivalent study exists yet. Other languages get the checks that
+  don't depend on vocabulary:
 
 ```text
 $ python3 scripts/lint_prose.py demo.md
@@ -81,15 +89,16 @@ The linter is a style rule, not an AI detector, and the skill never presents it 
 
 | You write in | You get back | Citations |
 |---|---|---|
-| **Word** | `paper_revised.docx` with tracked changes (author "paper-writing"), your file untouched | Zotero, Mendeley and EndNote fields are kept; `check_docx_fields.py` blocks delivery if one was lost |
+| **Word** | `paper_revised.docx` with word-level tracked changes (author "paper-writing"), written by the bundled `docx_tracked_changes.py`: no other tool needed, your file untouched | Zotero, Mendeley and EndNote fields are never edited; a change that would touch one is refused, and `check_docx_fields.py` blocks delivery if anything was lost |
 | **Google Docs** | a change table (exact original, proposal, reason) to apply in Suggesting mode, so co-authors see suggestions | Zotero and Paperpile links are never edited |
 | **LaTeX / Markdown** under git | edits in place: the diff is the review | `\cite{}` / `[@key]` only with keys in your `.bib` |
 
 New citations the text needs are marked `[CITE: Author Year - what it supports]`, for you to
 insert with your reference manager. The skill never types one in.
 
-Works in English and Spanish: *"escribe la discusión"*, *"que no suene a IA"*, *"¿a qué
-cuartil lo mando?"*.
+Talk to it in your language: *"escribe la discusión"*, *"que no suene a IA"*, *"pásalo al
+inglés"*, *"¿a qué cuartil lo mando?"*. Notes and reports come back in your language; the
+manuscript is written in the journal's.
 
 ---
 
@@ -159,6 +168,8 @@ separately under their own licenses.
 
 <div align="center">
 
-**¿Hablas español?** Las tres skills entienden pedidos en español y responden en tu idioma.
+**¿Hablas español?** Las skills entienden pedidos en español y responden en tu idioma.
+Escribe tu borrador en español y `paper-writing` redacta el paper en inglés; o pule tu texto en
+español con su linter propio.
 
 </div>

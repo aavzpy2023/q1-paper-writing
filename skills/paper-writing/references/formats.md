@@ -84,8 +84,34 @@ bookmarks; caption numbers are `SEQ` fields; equations are `m:oMath`.
 **Reading** is safe with any tool (pandoc, python-docx, unzip). The lint
 reads only the visible text and ignores field codes.
 
-**Editing.** If a docx skill that writes tracked changes is installed, use
-it. Either way, these rules hold:
+**Editing: use the bundled script.** It writes the changes into a copy as
+tracked changes and never touches what belongs to the author's tools:
+
+```bash
+# 1. See the paragraphs as the script reads them, to copy each 'find' exactly
+python3 $SKILL_DIR/scripts/docx_tracked_changes.py paper.docx --dump
+
+# 2. Write <workdir>/changes.json: [{"find": ..., "replace": ..., "paragraph": N, "reason": ...}]
+# 3. Apply
+python3 $SKILL_DIR/scripts/docx_tracked_changes.py paper.docx <workdir>/changes.json -o paper_revised.docx
+```
+
+- Each `find` must be exact and unique, in the document or in `paragraph`
+  (the ¶ number from `--dump`, the same one the lint uses).
+- The change is applied as a word-level diff, so the reviewer sees only the
+  words that changed, as in Word's Compare. The author is "paper-writing",
+  so the user can filter these changes in Review → Track Changes.
+- A change whose changed words fall inside a citation, field, link, content
+  control or someone else's tracked change is refused with the reason. A
+  citation inside `find` that stays the same in `replace` is fine. Reword
+  around it, or move that change to the change table.
+- Nothing is written unless every change applies. The result must also pass
+  `check_docx_fields.py`; if it fails, the script deletes the file.
+- The script edits the body only. A change in a footnote, endnote or text
+  box goes in the change table.
+
+If you edit a `.docx` any other way (a docx skill, your own code), these
+rules hold:
 
 1. A field is everything from its `fldChar begin` to its `fldChar end`,
    including the result runs that show "(Lee, 2019)". Edit text only in
@@ -93,20 +119,16 @@ it. Either way, these rules hold:
 2. Never assign `paragraph.text` in python-docx, and never rebuild a
    paragraph from its plain text. Both delete every run, and the fields go
    with them.
-3. Don't write `document.xml` back with `xml.etree.ElementTree`. It renames
-   namespace prefixes and drops unused declarations, and Word may then refuse
-   the file. Edit the XML as text, or with lxml, and copy every other part
-   of the package unchanged.
-4. Track every change:
-   `<w:del w:id="N" w:author="paper-writing" w:date="...">` around the old
-   runs, with `w:t` renamed to `w:delText`, and
-   `<w:ins w:id="N+1" w:author="paper-writing" w:date="...">` around the new
-   runs. Copy each run's `w:rPr` so the formatting survives. Ids must be
-   unique in the document. The fixed author lets the user filter these
-   changes in Review → Track Changes.
+3. Keep every namespace prefix and declaration of `document.xml`. A
+   serialiser that renames or drops them (plain `xml.etree.ElementTree`)
+   breaks `mc:Ignorable` and `mc:Choice Requires`, and Word refuses the file.
+   Copy every other part of the package unchanged.
+4. Track every change (`w:del` with `w:delText`, `w:ins`), copy each run's
+   `w:rPr`, and use ids that are unique in the document.
 5. Write `<name>_revised.docx`. Never touch the original.
 
-**Gate, never skipped:**
+**Gate, never skipped** (the script runs it itself; run it after any other
+method):
 
 ```bash
 python3 $SKILL_DIR/scripts/check_docx_fields.py <original>.docx <name>_revised.docx --json <workdir>/fields.json

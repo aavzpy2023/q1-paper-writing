@@ -197,3 +197,71 @@ def test_cited_attribution_not_flagged(tmp_path):
 def test_wide_range_with_either_article(tmp_path):
     for text in ("It covers a vast array of tasks.\n", "It covers the vast array of tasks.\n"):
         assert "wide-range" in rules(lint(tmp_path, text), "review")
+
+
+# Languages
+
+ES_IA = ("Cabe destacar que los modelos juegan un papel crucial en este ámbito. "
+         "En este sentido, el enfoque arroja nueva luz sobre la predicción y sienta las bases del diseño.\n")
+ES_TECH = ("El estado fundamental se calculó con regresión robusta. La lisina es un aminoácido esencial. "
+           "La diferencia fue significativa (p < 0,01; prueba de Wilcoxon). Los datos inéditos están en Zenodo.\n")
+
+
+def test_spanish_is_detected_and_uses_its_lexicon(tmp_path):
+    r = lint(tmp_path, ES_IA, name="es.md")
+    assert r.stats[0].lang == "es"
+    assert {"cabe-destacar", "papel-clave", "crucial", "arrojar-luz", "allanar-camino"} <= set(rules(r, "blocking"))
+
+
+def test_spanish_technical_senses_are_allowed(tmp_path):
+    r = lint(tmp_path, ES_TECH, name="es.md")
+    assert not {"fundamental", "robusto", "esencial", "significativo", "inédito"} & set(rules(r))
+
+
+def test_english_text_keeps_the_english_lexicon(tmp_path):
+    r = lint(tmp_path, "We delve into the data and the results are crucial for the field.\n", name="en.md")
+    assert r.stats[0].lang == "en"
+    assert {"delve", "crucial"} <= set(rules(r, "blocking"))
+
+
+def test_unsupported_language_gets_neutral_checks_only(tmp_path):
+    pt = "Os resultados não são uma surpresa. A análise com os dados do estudo foi feita pelo grupo.\n"
+    r = lint(tmp_path, pt, name="pt.md")
+    assert r.stats[0].lang == "pt"
+    assert not [f for f in r.findings if f.rule not in {"monotone-rhythm", "long-sentence"}]
+
+
+def test_lang_option_forces_the_lexicon(tmp_path):
+    r = lint(tmp_path, "Cabe destacar el resultado.\n", name="x.md", lang="en")
+    assert r.stats[0].lang == "en" and "cabe-destacar" not in rules(r)
+
+
+def test_spanish_sentences_split_on_inverted_marks_and_accented_capitals():
+    s = lp.segment("Falló el modelo. ¿Por qué falló? Él lo explica. Éste es el caso.")
+    assert [x.text for x in s] == ["Falló el modelo.", "¿Por qué falló?", "Él lo explica.", "Éste es el caso."]
+
+
+def test_spanish_abbreviations_do_not_split():
+    assert len(lp.segment("Se usaron disolventes, p. ej. etanol, y aprox. 20 muestras.")) == 1
+
+
+def test_spanish_structure_checks(tmp_path):
+    text = ("Además, el error bajó. Asimismo, el tiempo se redujo. Esto demuestra que funciona. "
+            "El modelo es eficiente, escalable y fiable.\n")
+    r = set(rules(lint(tmp_path, text, name="es.md")))
+    assert {"connector-chain", "bare-demonstrative", "adjective-triad"} <= r
+
+
+def test_spanish_citation_forms_count_as_citations(tmp_path):
+    for cite in ("(López y García, 2019)", "(Núñez et al., 2020)", "López y García (2019)", "[3]"):
+        r = lint(tmp_path, f"Diversos estudios han mostrado lo mismo {cite}.\n", name="es.md")
+        assert "uncited-attribution" not in rules(r), cite
+    r = lint(tmp_path, "Diversos estudios han mostrado lo mismo.\n", name="es.md")
+    assert "uncited-attribution" in rules(r)
+
+
+def test_decimal_comma_typed_values_in_spanish_latex(tmp_path):
+    tex = "El modelo alcanzó 0,74 y 0{,}81, con un 85,2\\% de aciertos en los datos del estudio.\n"
+    r = lint(tmp_path, tex, name="es.tex", numbers=True)
+    typed = sorted(f.match for f in r.findings if f.rule == "typed-value")
+    assert typed == ["0,74", "0{,}81", "85,2\\%"]

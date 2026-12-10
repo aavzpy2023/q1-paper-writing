@@ -1,0 +1,444 @@
+{
+ "_doc": "Reglas en español para lint_prose.py. Mismo formato que lexicon.json. A diferencia de la lista inglesa, que sigue el exceso de vocabulario medido en artículos posteriores a 2023 (Kobak et al., 2025; Liang et al., 2024), esta lista es criterio de estilo: no hay todavía un estudio equivalente para el español. 'say' está en español porque se dirige a quien escribe en español.",
+ "language": "es",
+ "decimal_comma": true,
+ "rules": [
+  {
+   "id": "profundizar",
+   "level": "blocking",
+   "pattern": "\\b(?:profundiz(?:a|ar|amos|an|ó|aron|ando|ará|aremos|aron)|ahond(?:a|ar|amos|an|ando)|adentr(?:arse|arnos|ándose|ándonos|a|an)|sumerg(?:irse|irnos|iéndonos|iéndose))\\s+en\\b",
+   "say": "Di qué se hizo: se examinó, se midió, se comparó, se probó."
+  },
+  {
+   "id": "cabe-destacar",
+   "level": "blocking",
+   "pattern": "\\b(?:cabe|conviene|vale la pena|es (?:importante|necesario|preciso|menester|pertinente|relevante|interesante)) (?:destacar|señalar|mencionar|resaltar|subrayar|recalcar|notar|enfatizar|remarcar)\\b|\\bes de destacar\\b|\\bes (?:importante|interesante|relevante) (?:notar|tener en cuenta) que\\b",
+   "say": "Si importa, dilo y di por qué; la frase que lo anuncia sobra."
+  },
+  {
+   "id": "papel-clave",
+   "level": "blocking",
+   "pattern": "\\b(?:juega|juegan|jugó|jugaron|jugar|desempeña|desempeñan|desempeñó|desempeñar|cumple|cumplen) (?:un|una) (?:papel|rol|función) (?:crucial|fundamental|clave|esencial|importante|central|determinante|primordial|vital|preponderante|decisivo|significativo|crítico)\\b",
+   "say": "Di qué hace y cuánto pesa (p. ej., 'explica el 40 % de la varianza')."
+  },
+  {
+   "id": "crucial",
+   "level": "blocking",
+   "pattern": "\\bcrucial(?:es|mente)?\\b",
+   "say": "Di por qué: qué falla sin ello. No lo cambies por 'fundamental' ni 'esencial'."
+  },
+  {
+   "id": "plétora",
+   "level": "blocking",
+   "pattern": "\\b(?:una miríada|una plétora|un sinfín|un sinnúmero|un (?:amplio|vasto|rico|extenso) abanico|infinidad de|multitud de)\\b",
+   "say": "Da el número o nombra los elementos."
+  },
+  {
+   "id": "tapiz",
+   "level": "blocking",
+   "pattern": "\\btapiz\\b|\\b(?:complejo|rico|intrincado) entramado\\b|\\bentramado (?:complejo|rico)\\b|\\brico mosaico\\b",
+   "say": "Quítalo; nombra los componentes."
+  },
+  {
+   "id": "testimonio",
+   "level": "blocking",
+   "pattern": "\\b(?:es|son|constituye|constituyen) (?:un )?(?:testimonio|prueba fehaciente|muestra palpable)\\b|\\bda(?:n)? fe de\\b",
+   "say": "Di qué muestra, con el dato."
+  },
+  {
+   "id": "sin-precedentes",
+   "level": "blocking",
+   "pattern": "\\bsin precedentes\\b",
+   "say": "Cita la comparación que lo demuestra, o quítalo."
+  },
+  {
+   "id": "vanguardia",
+   "level": "blocking",
+   "pattern": "\\b(?:de vanguardia|a la vanguardia|de última generación|de punta|pioner[oa]s?|revolucionari[oa]s?|revolucion(?:ar|a|an|ó|aron))\\b",
+   "say": "Nombra el método, el benchmark y la cita."
+  },
+  {
+   "id": "arrojar-luz",
+   "level": "blocking",
+   "pattern": "\\b(?:arroj|ech|aport)[^\\W\\d_]*\\s+(?:(?:una\\s+)?nueva\\s+)?luz\\s+(?:sobre|en)\\b",
+   "say": "Di qué se aprendió."
+  },
+  {
+   "id": "allanar-camino",
+   "level": "blocking",
+   "pattern": "\\b(?:allana(?:r|n|ndo)?|allanó|allanaron) el camino\\b|\\b(?:abre|abren|abrir|abriendo|abrió|abrieron) (?:(?:nuevas|la|las|una)\\s+)?(?:puertas?|vías?|caminos?|horizontes?|avenidas?)\\b|\\bsienta(?:n)? (?:las )?bases\\b|\\bsentar (?:las )?bases\\b",
+   "say": "Di qué permitirá hacer, y a quién."
+  },
+  {
+   "id": "holístico",
+   "level": "blocking",
+   "pattern": "\\bholístic[oa]s?(?:mente)?\\b",
+   "say": "Di qué partes se consideran juntas."
+  },
+  {
+   "id": "cambio-paradigma",
+   "level": "blocking",
+   "pattern": "\\b(?:cambio|nuevo) (?:de )?paradigma\\b",
+   "say": "Di qué cambia en la práctica."
+  },
+  {
+   "id": "paso-hacia",
+   "level": "blocking",
+   "pattern": "\\b(?:paso|avance|contribución) (?:crucial|clave|fundamental|decisiv[oa]|importante|significativ[oa]|sustancial|notable) (?:hacia|para|en)\\b",
+   "say": "Di qué aporta este trabajo, con el dato, y qué falta por hacer."
+  },
+  {
+   "id": "multifacético",
+   "level": "blocking",
+   "pattern": "\\b(?:intrincad[oa]s?|polifac[eé]tic[oa]s?|multifac[eé]tic[oa]s?)\\b",
+   "say": "Di cuáles son las partes."
+  },
+  {
+   "id": "sin-fisuras",
+   "level": "blocking",
+   "pattern": "\\bsin fisuras\\b",
+   "say": "Di qué se integra con qué."
+  },
+  {
+   "id": "encomiable",
+   "level": "blocking",
+   "pattern": "\\b(?:encomiable|digno de (?:elogio|mención))\\b",
+   "say": "Quítalo; el lector juzga."
+  },
+  {
+   "id": "fundamental",
+   "level": "review",
+   "pattern": "\\bfundamental(?:es|mente)?\\b",
+   "allow": "(?:estado|nivel|frecuencia|modo|constante|teorema|grupo|dominio|matriz|soluci[oó]n|sistema|unidad|magnitud|fuerza|part[ií]cula|interacci[oó]n|par[aá]metro|investigaci[oó]n|ciencia|derecho|vibraci[oó]n|banda|longitud|ecuaci[oó]n|regi[oó]n)(?:e?s)? fundamental(?:es)?|ciencias? (?:b[aá]sicas? y )?fundamental|(?:paso|avance|contribuci[oó]n|papel|rol|funci[oó]n) fundamental",
+   "say": "Di qué depende de ello. Sentido técnico sí (estado fundamental, frecuencia fundamental)."
+  },
+  {
+   "id": "clave",
+   "level": "review",
+   "pattern": "\\b(?:aspecto|factor|elemento|papel|rol|paso|componente|desafío|reto|hallazgo|resultado|herramienta|actor|punto|pieza|motor)(?:e?s)? (?:clave|crítico|crítica|críticos|críticas)\\b",
+   "say": "Di por qué es clave: qué cambia sin ello."
+  },
+  {
+   "id": "esencial",
+   "level": "review",
+   "pattern": "\\besencial(?:es|mente)?\\b",
+   "allow": "(?:amino[aá]cido|[aá]cido graso|aceite|nutriente|gen|elemento|metal|oligoelemento|vitamina|hipertensi[oó]n|trombocitemia|temblor)(?:e?s)? esencial(?:es)?",
+   "say": "Di qué falla sin ello. Sentido técnico sí (aminoácido esencial, gen esencial)."
+  },
+  {
+   "id": "primordial",
+   "level": "review",
+   "pattern": "\\b(?:primordial(?:es)?|trascendental(?:es)?|medular(?:es)?)\\b",
+   "allow": "(?:agujero|nucleos[ií]ntesis|gas|helio|fluctuaci[oó]n|fol[ií]culo|c[eé]lula germinal|germinal)\\w*\\s+primordial|(?:canal|cavidad|hueso|m[eé]dula|cresta|l[aá]mina)\\w*\\s+medular|(?:ecuaci[oó]n|n[uú]mero|funci[oó]n)\\w*\\s+trascendental",
+   "say": "Di qué depende de ello."
+  },
+  {
+   "id": "pilar",
+   "level": "review",
+   "pattern": "\\b(?:pilar(?:es)?|piedra angular|eje central)\\b",
+   "allow": "pilar(?:es)?\\s+de\\s+(?:hormig[oó]n|concreto|carga|puente|madera|acero)",
+   "say": "Metáfora: di qué depende de ello."
+  },
+  {
+   "id": "amplia-gama",
+   "level": "review",
+   "pattern": "\\b(?:una (?:amplia|vasta|extensa|gran) (?:gama|variedad|diversidad|serie)|un (?:amplio|vasto|extenso) (?:rango|espectro|conjunto|repertorio))\\b",
+   "say": "Da el número o el intervalo."
+  },
+  {
+   "id": "subrayar",
+   "level": "review",
+   "pattern": "\\b(?:subraya(?:n|r)?|subrayó|resalta(?:n|r)?|realza(?:n|r)?|pone(?:n)? de (?:manifiesto|relieve)|ponen? en evidencia)\\b",
+   "say": "Di la consecuencia; 'esto pone de manifiesto' no añade nada."
+  },
+  {
+   "id": "inédito",
+   "level": "review",
+   "pattern": "\\binédit[oa]s?\\b",
+   "allow": "(?:datos|resultados|material|manuscrito|observaciones?|comunicaci[oó]n)\\s+in[eé]dit",
+   "say": "Sentido de 'no publicado' sí; como elogio, cita la comparación o quítalo."
+  },
+  {
+   "id": "sinergia",
+   "level": "review",
+   "pattern": "\\bsinerg[^\\W\\d_]+\\b",
+   "allow": "f[aá]rmac|combinaci|Bliss|Loewe|HSA|isobolo|ZIP|efecto sin[eé]rgico|interacci[oó]n sin[eé]rgica",
+   "say": "Solo en sentido farmacológico."
+  },
+  {
+   "id": "robusto",
+   "level": "review",
+   "pattern": "\\brobust(?:o|a|os|as|ez|amente)\\b",
+   "allow": "(?:regresi[oó]n|estimador\\w*|errores? est[aá]ndar|control|optimizaci[oó]n|ajuste|covarianza|escalado|media|mediana|PCA|M-estimador\\w*)\\s+robust\\w*|(?:an[aá]lisis|pruebas?|comprobaci[oó]n|verificaci[oó]n) de robustez|robust\\w*\\s+(?:a|frente a|ante)\\s+(?:valores at[ií]picos|outliers|ruido)",
+   "say": "Di qué se varió y cuánto se movió el resultado (p. ej., 'R2 varió 0,02 entre semillas'). Sentido técnico sí (regresión robusta)."
+  },
+  {
+   "id": "significativo",
+   "level": "review",
+   "pattern": "\\bsignificativ(?:o|a|os|as|amente)\\b|\\bsignificancia\\b|\\bsignificación\\b",
+   "allow": "\\bp\\s*[<>=≤≥]|\\bvalor(?:es)?[- ]p\\b|\\bp-?valor|Holm|Bonferroni|Benjamini|\\bFDR\\b|\\bq\\s*[<=]|\\bprueba|\\btest|Wilcoxon|t de Student|ANOVA|Mann|Friedman|Nemenyi|Tukey|chi-?cuadrado|intervalo de confianza|\\bIC\\b|estad[ií]stic|α|alfa|\\[cite\\]",
+   "say": "Resérvalo para la significación estadística, con la prueba y el p. Si no: grande, considerable, o el número."
+  },
+  {
+   "id": "novedoso",
+   "level": "review",
+   "pattern": "\\b(?:novedos[oa]s?|novedad|innovador(?:a|es|as)?)\\b",
+   "allow": "(?:compuest|mol[eé]cul|especie|variante|cepa|gen|mutaci|ligando|inhibidor|metabolito|secuencia|aislad|tax)\\w*\\s+novedos",
+   "say": "La novedad se demuestra contrastando con trabajos previos citados, no con el adjetivo."
+  },
+  {
+   "id": "estado-del-arte",
+   "level": "review",
+   "pattern": "\\bestado del arte\\b|\\bSOTA\\b",
+   "say": "Nombra el método, el benchmark y la cita."
+  },
+  {
+   "id": "exhaustivo",
+   "level": "review",
+   "pattern": "\\b(?:exhaustiv[oa]s?|exhaustivamente|integral(?:es|mente)?|minucios[oa]s?|minuciosamente|meticulos[oa]s?|meticulosamente|riguros[oa]s?|rigurosamente)\\b",
+   "allow": "(?:ecuaci[oó]n|c[aá]lculo|operador|transformada|t[eé]rmino|forma)\\w*\\s+integral|integral(?:es)?\\s+(?:de|definida|indefinida|doble|triple|impropia)|b[uú]squeda exhaustiva|enumeraci[oó]n exhaustiva|muestreo exhaustivo",
+   "say": "Describe el procedimiento; el adjetivo no lo demuestra."
+  },
+  {
+   "id": "aprovechar",
+   "level": "review",
+   "pattern": "\\b(?:aprovech(?:a|ar|an|ando|ó|amos|aron)|potenci(?:ar|an|ando|ó|aron|amos)|apalanc[^\\W\\d_]+)\\b",
+   "allow": "potenci\\w+\\s+(?:el efecto|la acci[oó]n|la actividad|la respuesta)",
+   "say": "Di qué se usa y para qué, o qué mejora y cuánto."
+  },
+  {
+   "id": "en-este-sentido",
+   "level": "review",
+   "pattern": "\\ben (?:este|ese|tal) sentido\\b|\\ben este orden de ideas\\b|\\ben esta (?:misma )?línea\\b|\\bdicho (?:esto|lo anterior)\\b",
+   "say": "Conector vacío: quítalo y deja que el contenido haga el enlace."
+  },
+  {
+   "id": "no-solo",
+   "level": "review",
+   "pattern": "\\bno s[oó]lo\\b[^.;]{1,120}?\\bsino(?: que)?(?: también| además)?\\b",
+   "say": "'No solo… sino también' repetido suena generado; di las dos cosas en orden."
+  },
+  {
+   "id": "ultimos-anios",
+   "level": "review",
+   "pattern": "\\b(?:en (?:los )?(?:últimos|recientes) (?:años|tiempos|lustros|decenios)|en las últimas décadas|en (?:la )?actualidad|en la era (?:actual|digital|moderna)|hoy en día)\\b",
+   "say": "Fecha el periodo y cita la tendencia."
+  },
+  {
+   "id": "atención",
+   "level": "review",
+   "pattern": "\\bcada vez (?:más|mayor(?:es)?) (?:atención|interés|importancia|relevancia)\\b|\\b(?:creciente|especial) (?:atención|interés)\\b|\\bha(?:n)? (?:cobrado|ganado|adquirido|despertado) (?:(?:gran|especial|creciente|considerable) )?(?:atención|interés|relevancia|importancia|protagonismo)\\b",
+   "say": "Cita el trabajo que lo muestra, o empieza por el problema."
+  },
+  {
+   "id": "notable",
+   "level": "review",
+   "pattern": "\\bnotable(?:s|mente)?\\b|\\bsobresalientes?\\b|\\bimpresionantes?\\b|\\bnotabilísim[oa]s?\\b",
+   "say": "Da el número en lugar del adjetivo."
+  },
+  {
+   "id": "desafío",
+   "level": "review",
+   "pattern": "\\b(?:desafío|reto)s? (?:significativ|important|considerabl|enorm|formidabl|crucial|clave|crític|apremiant)[^\\W\\d_]*",
+   "say": "Di cuál es el obstáculo y qué cuesta."
+  },
+  {
+   "id": "interacción-compleja",
+   "level": "review",
+   "pattern": "\\b(?:compleja|intrincada|delicada) (?:interacción|interrelación|interdependencia)\\b",
+   "say": "Di qué influye en qué y cómo."
+  },
+  {
+   "id": "se-erige",
+   "level": "review",
+   "pattern": "\\bse (?:erige|erigen|posiciona|posicionan|perfila|perfilan|consolida|consolidan) como\\b|\\bsirve(?:n)? como\\b",
+   "say": "Di qué es o qué hace: 'X es', 'X permite'."
+  },
+  {
+   "id": "se-alinea",
+   "level": "review",
+   "pattern": "\\bse alinea(?:n)? con\\b|\\ben (?:consonancia|sintonía) con\\b",
+   "say": "Di si coincide y en qué medida, con el número."
+  },
+  {
+   "id": "mejor-conocimiento",
+   "level": "review",
+   "pattern": "\\b(?:hasta donde (?:sabemos|tenemos conocimiento|alcanza nuestro conocimiento)|según nuestro conocimiento|a nuestro (?:leal )?saber|al mejor de nuestro conocimiento)\\b",
+   "say": "Solo si hiciste una búsqueda: di dónde y cuándo."
+  },
+  {
+   "id": "valioso",
+   "level": "review",
+   "pattern": "\\bvalios[oa]s?\\b|\\binvaluables?\\b|\\bde gran valor\\b",
+   "say": "Di para quién y para qué."
+  },
+  {
+   "id": "prometedor",
+   "level": "review",
+   "pattern": "\\bprometedor(?:a|es|as)?\\b|\\bpromisori[oa]s?\\b",
+   "say": "Di qué resultado y en qué condiciones."
+  },
+  {
+   "id": "cautela-doble",
+   "level": "review",
+   "pattern": "\\b(?:podr[ií]an?|puede|pueden)\\s+(?:potencialmente|posiblemente|eventualmente|quizás?)\\b|\\b(?:posiblemente|potencialmente|quizás?)\\s+(?:podr[ií]an?|pueda|puedan)\\b|\\bsugieren? que (?:podr[ií]an?|posiblemente)\\b",
+   "say": "Una sola cautela por afirmación, calibrada a la evidencia."
+  },
+  {
+   "id": "jugar-rol",
+   "level": "review",
+   "pattern": "\\b(?:juega|juegan|jugar|jugó|jugaron) (?:un|una) (?:papel|rol)\\b",
+   "allow": "(?:papel|rol) (?:crucial|fundamental|clave|esencial|importante|central|determinante|primordial|vital|preponderante|decisivo|significativo|crítico)",
+   "say": "Calco de 'play a role': 'desempeña una función', o mejor, di qué hace."
+  },
+  {
+   "id": "en-base-a",
+   "level": "review",
+   "pattern": "\\ben base a\\b",
+   "say": "La RAE recomienda 'con base en', 'a partir de' o 'según'."
+  },
+  {
+   "id": "a-nivel-de",
+   "level": "review",
+   "pattern": "\\ba nivel (?:de|del)\\b",
+   "allow": "a nivel del mar",
+   "say": "La RAE desaconseja 'a nivel de' si no hay niveles: 'en', 'en cuanto a'."
+  },
+  {
+   "id": "es-por-esto-que",
+   "level": "review",
+   "pattern": "\\bes por (?:esto|ello|eso|esta razón|este motivo) (?:que|por lo que)\\b",
+   "say": "Galicismo: 'por eso', 'por ello'."
+  },
+  {
+   "id": "remarcar",
+   "level": "review",
+   "pattern": "\\bremarc(?:ar|a|an|ó|aron|ando)\\b",
+   "say": "Calco de 'remark': 'señalar', o quítalo."
+  },
+  {
+   "id": "significante",
+   "level": "review",
+   "pattern": "\\bsignificantes?\\b",
+   "say": "En español: 'significativo' (estadístico) o 'importante'."
+  }
+ ],
+ "connectors": [
+  "Además",
+  "Asimismo",
+  "Así mismo",
+  "Adicionalmente",
+  "Por otro lado",
+  "Por otra parte",
+  "De igual manera",
+  "De igual forma",
+  "Igualmente",
+  "Del mismo modo",
+  "En este sentido",
+  "En este contexto",
+  "En esta línea",
+  "Cabe destacar",
+  "Cabe señalar",
+  "Es importante",
+  "Notablemente",
+  "Curiosamente",
+  "Sorprendentemente",
+  "En efecto",
+  "De hecho",
+  "Sin duda",
+  "En particular",
+  "Particularmente",
+  "Especialmente",
+  "En consecuencia",
+  "Por consiguiente",
+  "Por ende",
+  "Finalmente",
+  "En definitiva",
+  "En general"
+ ],
+ "paragraph_closers": [
+  "En resumen",
+  "En conclusión",
+  "En definitiva",
+  "En síntesis",
+  "En suma",
+  "En conjunto",
+  "En general",
+  "En última instancia",
+  "En pocas palabras",
+  "Tomados en conjunto",
+  "Considerados en conjunto",
+  "En términos generales",
+  "Globalmente"
+ ],
+ "bare_demonstratives": [
+  "Esto",
+  "Ello",
+  "Eso",
+  "Este",
+  "Esta",
+  "Estos",
+  "Estas"
+ ],
+ "bare_demonstrative_verbs": [
+  "muestra",
+  "muestran",
+  "demuestra",
+  "demuestran",
+  "sugiere",
+  "sugieren",
+  "indica",
+  "indican",
+  "evidencia",
+  "evidencian",
+  "confirma",
+  "confirman",
+  "revela",
+  "revelan",
+  "subraya",
+  "subrayan",
+  "resalta",
+  "resaltan",
+  "implica",
+  "implican",
+  "significa",
+  "significan",
+  "permite",
+  "permiten",
+  "hace",
+  "hacen",
+  "refleja",
+  "reflejan",
+  "pone",
+  "ponen",
+  "es",
+  "fue",
+  "son"
+ ],
+ "adjective_triad": "\\b[^\\W\\d_]+(?:iv[oa]s?|al(?:es)?|os[oa]s?|ic[oa]s?|entes?|antes?|ables?|ibles?|ari[oa]s?),\\s+[^\\W\\d_]+(?:iv[oa]s?|al(?:es)?|os[oa]s?|ic[oa]s?|entes?|antes?|ables?|ibles?|ari[oa]s?),?\\s+(?:y|e|o|u)\\s+[^\\W\\d_]+(?:iv[oa]s?|al(?:es)?|os[oa]s?|ic[oa]s?|entes?|antes?|ables?|ibles?|ari[oa]s?)\\b",
+ "known_acronyms": [
+  "ADN",
+  "ARN",
+  "ARNm",
+  "OMS",
+  "OPS",
+  "UE",
+  "EE",
+  "UU",
+  "EEUU",
+  "OCDE",
+  "ONU",
+  "PIB",
+  "CSIC",
+  "UNAM",
+  "CONICET",
+  "CONACYT",
+  "CONAHCYT",
+  "ANID",
+  "SciELO",
+  "ISO",
+  "SI"
+ ],
+ "attribution_cues": "\\b(?:estudios|trabajos|investigaciones|autores|reportes|informes|publicaciones) (?:previ[oa]s|anteriores|recientes|publicad[oa]s)\\b|\\b(?:diversos|varios|numerosos|otros|algunos|muchos|distintos|diferentes) (?:estudios|trabajos|autores|investigadores|reportes|informes)\\b|\\b(?:diversas|varias|numerosas|otras|algunas|muchas|recientes) (?:investigaciones|publicaciones)\\b|\\bse ha(?:n)? (?:demostrado|reportado|descrito|observado|propuesto|establecido|sugerido|encontrado|documentado)\\b|\\bha(?:n)? sido (?:demostrad|reportad|descrit|observad|propuest|establecid|sugerid|documentad)[oa]s?\\b|\\bes (?:bien )?(?:sabido|conocido|aceptado|reconocido)\\b|\\b(?:ampliamente|comúnmente|frecuentemente|habitualmente) (?:utiliz|us|emple|aplic|adopt)ad[oa]s?\\b|\\bsegún (?!(?:(?:la|el|los|las) )?(?:tabla|figura|fig|ecuaci[oó]n|ec|secci[oó]n|anexo|material|resultados?|datos|se)\\b)|\\bde acuerdo con\\b|\\bet al\\b|\\bfue (?:introducid|propuest|desarrollad|descrit|definid)[oa] (?:por|en)\\b|\\bla literatura (?:indica|señala|reporta|sugiere|muestra)\\b",
+ "citation_markers": "\\[cite\\]|\\[CITE\\b|\\[\\d+(?:\\s*[,–-]\\s*\\d+)*\\]|\\([A-ZÁÉÍÓÚÑÜ][^\\W\\d_]*(?:[-'’][^\\W\\d_]+)*(?: et al\\.?| y [A-ZÁÉÍÓÚÑÜ][^\\W\\d_]*(?:[-'’][^\\W\\d_]+)*| e [A-ZÁÉÍÓÚÑÜ][^\\W\\d_]*(?:[-'’][^\\W\\d_]+)*| & [A-ZÁÉÍÓÚÑÜ][^\\W\\d_]*(?:[-'’][^\\W\\d_]+)*)?,? (?:19|20)\\d{2}[a-z]?|\\b[A-ZÁÉÍÓÚÑÜ][^\\W\\d_]*(?:[-'’][^\\W\\d_]+)* et al\\.? \\((?:19|20)\\d{2}|\\b[A-ZÁÉÍÓÚÑÜ][^\\W\\d_]*(?:[-'’][^\\W\\d_]+)* (?:y|e) [A-ZÁÉÍÓÚÑÜ][^\\W\\d_]*(?:[-'’][^\\W\\d_]+)* \\((?:19|20)\\d{2}"
+}
