@@ -1,0 +1,2 @@
+id,value_as_written,quantity,source_file,sheet,locator,macro,used_in,note
+V1,<exactly as in the text>,<what the number measures>,<path/to/file.csv|xlsx>,<sheet or ->,<row/column or cell>,<macro name if LaTeX>,<section and paragraph>,<optional>

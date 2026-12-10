@@ -1,0 +1,539 @@
+{
+ "_doc": "Rules for lint_prose.py. level: blocking = always rewrite; review = rewrite unless the word carries a technical sense or its claim is evidenced in the same sentence. 'allow' is a regex tested (case-insensitive) on the sentence that holds the match; when it matches, the hit is dropped. 'say' tells the writer what to put instead. Patterns are case-insensitive regexes over LaTeX-stripped text.",
+ "rules": [
+  {
+   "id": "delve",
+   "level": "blocking",
+   "pattern": "\\bdelv(?:e|es|ed|ing)\\b",
+   "say": "Say what was done: examined, measured, compared, tested."
+  },
+  {
+   "id": "dive-into",
+   "level": "blocking",
+   "pattern": "\\b(?:deep[- ]dive|div(?:e|es|ing)\\s+(?:deep(?:er)?\\s+)?into)\\b",
+   "say": "Say what was examined."
+  },
+  {
+   "id": "tapestry",
+   "level": "blocking",
+   "pattern": "\\btapestr(?:y|ies)\\b",
+   "say": "Delete; name the components."
+  },
+  {
+   "id": "realm",
+   "level": "blocking",
+   "pattern": "\\brealms?\\b",
+   "say": "Name the field or the problem."
+  },
+  {
+   "id": "testament",
+   "level": "blocking",
+   "pattern": "\\btestament\\b",
+   "say": "State the evidence directly."
+  },
+  {
+   "id": "showcase",
+   "level": "blocking",
+   "pattern": "\\bshowcas(?:e|es|ed|ing)\\b",
+   "say": "show, report, or just state the result."
+  },
+  {
+   "id": "underscore",
+   "level": "blocking",
+   "pattern": "\\bunderscor(?:e|es|ed|ing)\\b",
+   "say": "State the consequence; 'this underscores' adds nothing."
+  },
+  {
+   "id": "pivotal",
+   "level": "blocking",
+   "pattern": "\\bpivotal\\b",
+   "say": "Say what depends on it and how much."
+  },
+  {
+   "id": "crucial",
+   "level": "blocking",
+   "pattern": "\\bcrucial(?:ly)?\\b",
+   "say": "Say why: what fails without it. Do not swap in 'critical' or 'essential'."
+  },
+  {
+   "id": "paramount",
+   "level": "blocking",
+   "pattern": "\\bparamount\\b",
+   "say": "Say what depends on it."
+  },
+  {
+   "id": "seamless",
+   "level": "blocking",
+   "pattern": "\\bseamless(?:ly)?\\b",
+   "say": "Delete or describe the integration concretely."
+  },
+  {
+   "id": "multifaceted",
+   "level": "blocking",
+   "pattern": "\\bmulti-?faceted\\b",
+   "say": "Name the facets."
+  },
+  {
+   "id": "intricate",
+   "level": "blocking",
+   "pattern": "\\bintrica(?:te|tely|cies|cy)\\b",
+   "say": "Say what makes it hard."
+  },
+  {
+   "id": "meticulous",
+   "level": "blocking",
+   "pattern": "\\bmeticulous(?:ly)?\\b",
+   "say": "Describe the procedure; care is shown, not claimed."
+  },
+  {
+   "id": "commendable",
+   "level": "blocking",
+   "pattern": "\\bcommendabl[ey]\\b",
+   "say": "Delete."
+  },
+  {
+   "id": "groundbreaking",
+   "level": "blocking",
+   "pattern": "\\b(?:ground-?breaking|game-?chang(?:er|ing)|paradigm[- ]shift\\w*|transformative|revolutioni[sz]\\w*)\\b",
+   "say": "Delete; let the result carry the weight."
+  },
+  {
+   "id": "cutting-edge",
+   "level": "blocking",
+   "pattern": "\\bcutting[- ]edge\\b",
+   "say": "Name the method and its year or citation."
+  },
+  {
+   "id": "ever-x",
+   "level": "blocking",
+   "pattern": "\\bever[- ](?:evolving|growing|increasing|changing|expanding)\\b",
+   "say": "Give the trend with a number and a source, or delete."
+  },
+  {
+   "id": "burgeoning",
+   "level": "blocking",
+   "pattern": "\\bburgeoning\\b",
+   "say": "Give the trend with a number and a source, or delete."
+  },
+  {
+   "id": "plethora",
+   "level": "blocking",
+   "pattern": "\\b(?:plethora|myriad)\\b",
+   "say": "Give the number, or 'many'."
+  },
+  {
+   "id": "utilize",
+   "level": "blocking",
+   "pattern": "\\butili[sz](?:e|es|ed|ing|ation)\\b",
+   "say": "use."
+  },
+  {
+   "id": "harness",
+   "level": "blocking",
+   "pattern": "\\bharness(?:es|ed|ing)?\\b",
+   "say": "use, exploit, or say how."
+  },
+  {
+   "id": "foster",
+   "level": "blocking",
+   "pattern": "\\bfoster(?:s|ed|ing)?\\b",
+   "say": "Say the mechanism."
+  },
+  {
+   "id": "garner",
+   "level": "blocking",
+   "pattern": "\\bgarner(?:s|ed|ing)?\\b",
+   "say": "received, or give the count."
+  },
+  {
+   "id": "embark",
+   "level": "blocking",
+   "pattern": "\\bembark(?:s|ed|ing)?\\b",
+   "say": "Delete; start with what was done."
+  },
+  {
+   "id": "unlock",
+   "level": "blocking",
+   "pattern": "\\b(?:unlock|unleash|unveil|empower)(?:s|ed|ing)?\\b",
+   "say": "Say what becomes possible, concretely."
+  },
+  {
+   "id": "boast",
+   "level": "blocking",
+   "pattern": "\\bboast(?:s|ed|ing)?\\b",
+   "say": "has, reaches."
+  },
+  {
+   "id": "noteworthy",
+   "level": "blocking",
+   "pattern": "\\b(?:noteworthy|insightful|holistic(?:ally)?)\\b",
+   "say": "Delete; state the point."
+  },
+  {
+   "id": "worth-noting",
+   "level": "blocking",
+   "pattern": "\\bit (?:is|should be) (?:worth noting|important to note|noteworthy|noted)\\b|\\bit bears mentioning\\b",
+   "say": "Delete the frame; state the fact."
+  },
+  {
+   "id": "key-role",
+   "level": "blocking",
+   "pattern": "\\bplay(?:s|ed|ing)? an? (?:crucial|pivotal|key|vital|significant|important|central|critical|major|essential|fundamental) role\\b",
+   "say": "Say what it does and what changes without it."
+  },
+  {
+   "id": "shed-light",
+   "level": "blocking",
+   "pattern": "\\bsh[e]?ds? (?:new |some |further )?light\\b|\\bshedding light\\b",
+   "say": "State what was found."
+  },
+  {
+   "id": "pave-way",
+   "level": "blocking",
+   "pattern": "\\bpav(?:e|es|ed|ing) the way\\b|\\bopen(?:s|ed|ing)? (?:up )?(?:new )?avenues\\b",
+   "say": "Name the specific next step it enables."
+  },
+  {
+   "id": "insights",
+   "level": "blocking",
+   "pattern": "\\b(?:gain|gained|gaining|provide|provides|provided|providing|offer|offers|offered|offering|yield|yields|yielded|deliver|delivers)\\s+(?:\\w+\\s+)?insights?\\b|\\bvaluable insights?\\b",
+   "say": "State the insight itself."
+  },
+  {
+   "id": "deeper-understanding",
+   "level": "blocking",
+   "pattern": "\\b(?:a )?(?:deeper|better|more comprehensive|fuller) understanding\\b",
+   "say": "State what is now understood."
+  },
+  {
+   "id": "holds-promise",
+   "level": "blocking",
+   "pattern": "\\bhold(?:s|ing)? (?:great |significant |considerable |much |immense )?promise\\b",
+   "say": "Say what was shown and what remains untested."
+  },
+  {
+   "id": "attention",
+   "level": "blocking",
+   "pattern": "\\b(?:has|have|had) (?:garnered|attracted|gained|received|drawn) (?:considerable|significant|increasing|growing|much|great|widespread|substantial|tremendous) (?:attention|interest)\\b",
+   "say": "Open with the problem itself, not with its popularity."
+  },
+  {
+   "id": "recent-years",
+   "level": "blocking",
+   "pattern": "\\bin recent (?:years|decades)\\b|\\bover the (?:past|last) (?:few )?(?:years|decades)\\b",
+   "say": "Open with the specific fact, dated and cited."
+  },
+  {
+   "id": "rapid-development",
+   "level": "blocking",
+   "pattern": "\\bwith the (?:rapid |recent |fast )?(?:development|advancement|advent|growth|rise|emergence|proliferation) of\\b",
+   "say": "Open with the specific fact."
+  },
+  {
+   "id": "era-of",
+   "level": "blocking",
+   "pattern": "\\bin (?:the|this|today's) (?:era|age|realm|world) of\\b|\\bin today's\\b",
+   "say": "Delete."
+  },
+  {
+   "id": "forefront",
+   "level": "blocking",
+   "pattern": "\\b(?:at|to) the forefront\\b",
+   "say": "Delete."
+  },
+  {
+   "id": "first-foremost",
+   "level": "blocking",
+   "pattern": "\\bfirst and foremost\\b",
+   "say": "First,"
+  },
+  {
+   "id": "navigate",
+   "level": "review",
+   "pattern": "\\bnavigat(?:e|es|ed|ing)\\b",
+   "say": "Literal sense only (navigation software, chemical-space search); otherwise say what was done."
+  },
+  {
+   "id": "robust",
+   "level": "review",
+   "pattern": "\\brobust(?:ly|ness)?\\b",
+   "allow": "robust(?:ly)?\\s+(?:regression|standard[- ]errors?|estimat\\w*|statistic\\w*|scal\\w*|covarian\\w*|optimi[sz]\\w*|loss|z-?scores?|PCA|fit\\w*|linear models?|M-estimat\\w*|median|mean|control|stability)|robustness (?:check|analys[ie]s|tests?)",
+   "say": "Say what was varied and how little the result moved (e.g. 'R2 varied by 0.02 across seeds'). Keep only the technical sense (robust regression, robust standard errors)."
+  },
+  {
+   "id": "significant",
+   "level": "review",
+   "pattern": "\\bsignificant(?:ly)?\\b|\\bsignificance\\b",
+   "allow": "\\bp\\s*[<>=≤≥]|\\bp-?values?\\b|\\bpval|\\bHolm\\b|Bonferroni|Benjamini|\\bFDR\\b|\\bq\\s*[<=]|\\btest(?:s|ed|ing)?\\b|Wilcoxon|t-test|ANOVA|Mann|Friedman|Nemenyi|Tukey|chi-?square|confidence interval|\\bCI\\b|statistical(?:ly)?|α|alpha|\\[cite\\]",
+   "say": "Reserve for statistical significance and give the test and p. Otherwise: large, substantial, or the number."
+  },
+  {
+   "id": "novel",
+   "level": "review",
+   "pattern": "\\bnovel(?:ty)?\\b",
+   "allow": "novel\\s+(?:compounds?|scaffolds?|chemotypes?|ligands?|inhibitors?|hits?|molecules?|targets?|variants?|species|genes?|isolates?|strains?|mutations?|coronavirus|proteins?|metabolites?|alleles?|taxa|sequences?)",
+   "say": "Novelty is shown by contrast with named prior work, not by the adjective."
+  },
+  {
+   "id": "comprehensive",
+   "level": "review",
+   "pattern": "\\bcomprehensive(?:ly)?\\b",
+   "say": "Say what was covered (n datasets, n methods)."
+  },
+  {
+   "id": "state-of-the-art",
+   "level": "review",
+   "pattern": "\\bstate[- ]of[- ]the[- ]art\\b|\\bSOTA\\b",
+   "say": "Name the method, the benchmark and the citation."
+  },
+  {
+   "id": "promising",
+   "level": "review",
+   "pattern": "\\bpromising\\b",
+   "say": "Say what was shown and what is still untested."
+  },
+  {
+   "id": "potential",
+   "level": "review",
+   "pattern": "\\bpotential(?:ly)?\\b",
+   "allow": "(?:electrostatic|chemical|membrane|action|redox|zeta|interaction|pair|Lennard-Jones|Coulomb|mean[- ]force|water|osmotic|electric|electrode|reduction|oxidation|ionization|surface|scalar|vector|gravitational)\\s+potential|potential\\s+(?:energy|energies|surface|function|well|barrier|of mean force|difference|gradient)",
+   "say": "'potential' usually hedges a claim the data do not make; state what was shown."
+  },
+  {
+   "id": "enhance",
+   "level": "review",
+   "pattern": "\\benhanc(?:e|es|ed|ing|ement|ements)\\b",
+   "allow": "enhanced sampling|signal enhancement|enhancer",
+   "say": "improve, increase, and by how much."
+  },
+  {
+   "id": "facilitate",
+   "level": "review",
+   "pattern": "\\bfacilitat(?:e|es|ed|ing)\\b",
+   "say": "Say the mechanism, or 'allow', 'help'."
+  },
+  {
+   "id": "landscape",
+   "level": "review",
+   "pattern": "\\blandscapes?\\b",
+   "allow": "(?:energy|fitness|free[- ]energy|loss|conformational|activity|potential[- ]energy|SAR|structure[- ]activity|cliff|binding|folding|epigenetic|mutational)\\s+landscapes?",
+   "say": "Literal or technical sense only (energy, fitness, activity landscape)."
+  },
+  {
+   "id": "leverage",
+   "level": "review",
+   "pattern": "\\bleverag(?:e|es|ed|ing)\\b",
+   "allow": "high[- ]leverage|leverage\\s+(?:points?|values?|thresholds?|statistics?|scores?|plots?|approach)|Williams|hat matrix|applicability domain",
+   "say": "use, exploit. Keep the regression-diagnostic sense (leverage, Williams plot)."
+  },
+  {
+   "id": "vital",
+   "level": "review",
+   "pattern": "\\bvital(?:ly)?\\b",
+   "allow": "vital\\s+(?:signs?|stain\\w*|dyes?|capacity|statistics|records|rates?)",
+   "say": "Say why it is needed."
+  },
+  {
+   "id": "synergy",
+   "level": "review",
+   "pattern": "\\bsynerg\\w+\\b",
+   "allow": "drug|combination|Bliss|Loewe|HSA|isobolo\\w*|ZIP",
+   "say": "Pharmacological sense only."
+  },
+  {
+   "id": "highly",
+   "level": "review",
+   "pattern": "\\bhighly\\b",
+   "allow": "highly\\s+(?:active|potent|selective|conserved|expressed|correlated|significant|variable|soluble|toxic|reactive|charged|ordered|polar|similar|imbalanced|skewed|parallel)",
+   "say": "Usually deletable; give the number."
+  },
+  {
+   "id": "filler-adverb",
+   "level": "review",
+   "pattern": "\\b(?:effectively|successfully|seamlessly|remarkably|incredibly|extremely|ultimately|inherently|fundamentally|clearly|obviously|undoubtedly|undeniably|truly|essentially)\\b",
+   "say": "Usually deletable; if the claim needs support, give the evidence instead."
+  },
+  {
+   "id": "intriguing",
+   "level": "review",
+   "pattern": "\\bintrigu(?:ing|ingly)\\b|\\binterestingly\\b|\\bstrikingly\\b",
+   "say": "Delete; if it matters, say why."
+  },
+  {
+   "id": "notably",
+   "level": "review",
+   "pattern": "\\bnotabl[ey]\\b",
+   "say": "Delete or say why it matters."
+  },
+  {
+   "id": "unprecedented",
+   "level": "review",
+   "pattern": "\\bunprecedented\\b",
+   "say": "Only with a documented search; otherwise delete."
+  },
+  {
+   "id": "best-knowledge",
+   "level": "review",
+   "pattern": "\\bto the best of our knowledge\\b|\\bto our knowledge\\b",
+   "say": "Keep only with the search that backs it (databases, date)."
+  },
+  {
+   "id": "nuanced",
+   "level": "review",
+   "pattern": "\\bnuanced?\\b",
+   "say": "Say what the distinction is."
+  },
+  {
+   "id": "valuable",
+   "level": "review",
+   "pattern": "\\bvaluable\\b|\\binvaluable\\b",
+   "say": "Say to whom and for what."
+  },
+  {
+   "id": "interplay",
+   "level": "review",
+   "pattern": "\\b(?:intricate |complex |delicate )?interplay\\b",
+   "say": "Name the interaction and its direction."
+  },
+  {
+   "id": "serves-as",
+   "level": "review",
+   "pattern": "\\bserv(?:e|es|ed|ing) as an?\\b|\\bstand(?:s|ing)? as an?\\b",
+   "say": "is, acts as - or rewrite around the verb."
+  },
+  {
+   "id": "aligns-with",
+   "level": "review",
+   "pattern": "\\balign(?:s|ed)? (?:well |closely )?with\\b|\\bin line with\\b",
+   "say": "agrees with, and give both values."
+  },
+  {
+   "id": "wide-range",
+   "level": "review",
+   "pattern": "\\b(?:a|the) (?:wide|broad|diverse|vast) (?:range|array|spectrum|variety) of\\b",
+   "say": "Give the number or the list."
+  },
+  {
+   "id": "endeavor",
+   "level": "review",
+   "pattern": "\\bendeavou?rs?\\b",
+   "say": "study, work, attempt."
+  },
+  {
+   "id": "hedge-stack",
+   "level": "review",
+   "pattern": "\\b(?:may|might|could|can)\\s+(?:potentially|possibly|perhaps|conceivably)\\b|\\bpotentially\\s+(?:suggest|indicate|imply)\\w*",
+   "say": "One hedge per claim."
+  },
+  {
+   "id": "not-only",
+   "level": "review",
+   "pattern": "\\bnot only\\b[^.;]{0,120}?\\bbut also\\b",
+   "say": "Overused contrast frame; state both facts plainly."
+  },
+  {
+   "id": "challenge",
+   "level": "review",
+   "pattern": "\\bremain(?:s|ed)? an? (?:significant|major|key|critical|open|formidable|considerable|persistent) challenge\\b",
+   "say": "Say what is unsolved and why."
+  }
+ ],
+ "connectors": [
+  "Moreover",
+  "Furthermore",
+  "Additionally",
+  "In addition",
+  "Notably",
+  "Importantly",
+  "Crucially",
+  "Interestingly",
+  "Remarkably",
+  "Indeed",
+  "Overall",
+  "Ultimately",
+  "Collectively",
+  "Strikingly",
+  "Consequently"
+ ],
+ "paragraph_closers": [
+  "Overall",
+  "In summary",
+  "Taken together",
+  "Collectively",
+  "Ultimately",
+  "In essence",
+  "Altogether",
+  "In short",
+  "All in all"
+ ],
+ "bare_demonstrative_verbs": [
+  "shows",
+  "show",
+  "demonstrates",
+  "demonstrate",
+  "highlights",
+  "highlight",
+  "suggests",
+  "suggest",
+  "indicates",
+  "indicate",
+  "underscores",
+  "means",
+  "implies",
+  "confirms",
+  "reveals",
+  "emphasizes",
+  "emphasises",
+  "is",
+  "was",
+  "makes",
+  "allows",
+  "enables"
+ ],
+ "known_acronyms": [
+  "DNA",
+  "RNA",
+  "mRNA",
+  "PDF",
+  "URL",
+  "USA",
+  "UK",
+  "EU",
+  "ID",
+  "IDs",
+  "OK",
+  "TM",
+  "NUM",
+  "PhD",
+  "MSc",
+  "BSc",
+  "CPU",
+  "GPU",
+  "API",
+  "HTML",
+  "XML",
+  "JSON",
+  "CSV",
+  "PDB",
+  "IUPAC",
+  "WHO",
+  "FDA",
+  "NIH",
+  "NSF",
+  "ERC",
+  "SI",
+  "ESI",
+  "OECD",
+  "GHz",
+  "MHz",
+  "GB",
+  "MB",
+  "TB",
+  "RAM",
+  "SSD",
+  "OS",
+  "LTS"
+ ],
+ "attribution_cues": "\\b(?:previous|prior|earlier|recent|several|many|other|some|numerous|published) (?:studies|work|works|reports|authors|research|papers|investigations|benchmarks)\\b|\\b(?:has|have|had) been (?:shown|reported|demonstrated|proposed|suggested|observed|established|described|found)\\b|\\b(?:studies|authors|reports|researchers|benchmarks) (?:have )?(?:shown|reported|found|demonstrated|suggested|observed)\\b|\\bit is (?:well[- ])?(?:known|established|recognized|recognised|accepted)\\b|\\bis (?:well[- ])?(?:known|established)\\b|\\b(?:widely|commonly|frequently|routinely) (?:used|applied|adopted|employed)\\b|\\baccording to\\b|\\bet al\\b|\\bwas (?:introduced|proposed|developed|described|defined) (?:by|in)\\b",
+ "citation_markers": "\\[cite\\]|\\[CITE\\b|\\[\\d+(?:\\s*[,–-]\\s*\\d+)*\\]|\\([A-Z][A-Za-z'’-]+(?: et al\\.?| and [A-Z][A-Za-z'’-]+| & [A-Z][A-Za-z'’-]+)?,? (?:19|20)\\d{2}[a-z]?|\\b[A-Z][A-Za-z'’-]+ et al\\.? \\((?:19|20)\\d{2}"
+}

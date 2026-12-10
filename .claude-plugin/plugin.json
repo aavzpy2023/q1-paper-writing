@@ -1,0 +1,14 @@
+{
+  "name": "q1-paper",
+  "displayName": "Q1 Paper Skills",
+  "version": "1.0.0",
+  "description": "Write and polish scientific papers at Q1 standard: claims kept to the evidence, numbers and citations traceable, no LLM-sounding prose.",
+  "author": {
+    "name": "aavzpy2023",
+    "url": "https://github.com/aavzpy2023"
+  },
+  "homepage": "https://github.com/aavzpy2023/q1-paper-writing",
+  "repository": "https://github.com/aavzpy2023/q1-paper-writing",
+  "license": "MIT",
+  "keywords": ["scientific-writing", "paper", "manuscript", "academic", "latex", "research"]
+}
