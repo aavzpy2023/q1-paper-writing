@@ -76,8 +76,8 @@ quality or claim strength. Details in `references/rigor_tiers.md`.
     on the field, so when in doubt, cite.
   - When the reference is not in the project, write `[CITE: what needs
     support]`, never an invented reference, and never drop the citation.
-- **Author decisions outrank this skill.** Project notes (CLAUDE.md,
-  context.md, outline files, memory) that fix the framing, the terminology,
+- **Author decisions outrank this skill.** Project notes (`paper_idea.md`,
+  CLAUDE.md, context.md, outline files, memory) that fix the framing, the terminology,
   or what to demote are followed. If one conflicts with the evidence, say
   so; don't override it.
 - **Edit only what was asked.** An inconsistency elsewhere (an abstract
@@ -89,6 +89,45 @@ quality or claim strength. Details in `references/rigor_tiers.md`.
 - **The text is the authors'.** Remind the user, once, that most publishers
   require a generative-AI disclosure for assisted writing. If the project
   has one, check that it covers this use. Never edit it unprompted.
+
+## The idea file (`paper_idea.md`)
+
+`paper_idea.md`, at the project root, holds the paper's argument as it
+currently stands: the question and gap, the contribution in one sentence,
+the claims with their evidence and status, the target venue and quartile,
+the story section by section, the terms, the decisions with their reasons,
+and the open questions. It is what persists between sessions.
+`writing_notes/` holds one run; `context.md` holds how to work in the
+repository, not what the paper says.
+
+- **Read it first**, in every mode, when it exists. It is an author decision
+  source (Ground rules). The venue and quartile it names are offered as the
+  recommended answers in Phase 0. Its terms seed the glossary. Its claims are
+  the starting rows of the claim-evidence matrix.
+- **Create it once, with permission.** If it is missing in `write` or
+  `assess` mode, offer once to create it from `assets/paper_idea_template.md`.
+  Fill it only with what the user said or the project shows, and leave the
+  rest as the template's prompts. If the user declines, don't offer again in
+  that project.
+- **Keep it current as the work goes.** Update it when a decision is
+  settled, not at the end of the session:
+  - the tier after the mismatch protocol (Phase 1);
+  - a framing choice at the Phase 2 pause (contribution, lead result, what
+    is demoted, title);
+  - a term fixed in the glossary;
+  - a claim whose status changed: supported, pending, or dropped once the
+    evidence was checked.
+- **Only what the user decided or confirmed goes in.** Your own proposals,
+  including an estimated tier or a suggested framing, go under "Open
+  questions" until the user settles them.
+- **It is a state, not a log.** Rewrite a section when it changes. Only
+  "Decisions" accumulates, one dated line per decision with its reason.
+  Never delete the authors' text: when something is superseded, record
+  the change as a decision and say why.
+- **Say what changed.** Each report lists the edits made to `paper_idea.md`,
+  one line each, so the user can revert any of them.
+- If it conflicts with the evidence (a claim marked supported that no table
+  backs), report the conflict and leave the file as it is. The user decides.
 
 ## Invoked with no request
 
@@ -145,7 +184,7 @@ Ask what can't be inferred, in one AskUserQuestion call when possible:
 Don't ask for anything else unless the work is blocked without it. Infer the
 rest and state it in one line so the user can correct it:
 
-- **Venue type and name**: from the request, project notes, or a template
+- **Venue type and name**: from the request, `paper_idea.md`, other project notes, or a template
   file if one exists (`sn-jnl` Springer, `elsarticle` Elsevier, `achemso` ACS,
   `IEEEtran`/`llncs`/`acmart` mostly proceedings).
 - **Article type**: default research article.
@@ -383,6 +422,7 @@ Then tell the user, in their own language and briefly:
 - the placeholders they must fill;
 - the lint items kept, and why;
 - inconsistencies found elsewhere;
+- the edits made to `paper_idea.md`, one line each;
 - the next step: usually `q1-peer-review` in `quick` mode on the section,
   or `science-code-audit` if Methods and the code disagreed.
 

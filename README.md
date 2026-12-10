@@ -48,6 +48,9 @@ gap. It never lowers the writing, and it never inflates a claim.
   (`[VALUE: …]`, `[CITE: …]`) instead of something plausible.
 - **Minimal edits when you have already revised**: polish mode changes only what needs it, so
   the diff stays reviewable.
+- **Remembers the paper between sessions**: `paper_idea.md` keeps the question, contribution,
+  claims with their evidence, target venue and the decisions taken, and the skill updates it
+  only with what you decided or confirmed.
 - **Assess mode**: which quartile can this evidence realistically target, which gaps would
   raise it, and 4–6 candidate journals with sourced quartiles.
 - **A prose linter** based on measured excess vocabulary in post-2023 papers
