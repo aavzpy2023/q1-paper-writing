@@ -77,6 +77,20 @@ cuartil lo mando?"*.
 
 ---
 
+## 🧩 Works well with paper-template
+
+**[paper-template](https://github.com/aavzpy2023/paper_template)** is a free LaTeX template
+where no number is typed by hand: each analysis script writes its results as macros, and a check
+fails the build if the text names one that no script produced. The same manuscript builds as a
+reading copy and as Springer or Elsevier layouts.
+
+`paper-writing` follows the same rule. In a project like this it cites the macro instead of typing
+the value, and `lint_prose.py --numbers` flags any decimal or percentage typed by hand.
+
+The template makes sure the numbers are right. The skill makes sure the prose around them is.
+
+---
+
 ## Install
 
 **Claude Code (plugin):**
