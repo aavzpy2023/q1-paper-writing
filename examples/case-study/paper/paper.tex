@@ -18,9 +18,8 @@
 \input{../latex/04_domain_variables}
 \input{../latex/05_cost_variables}
 
-\title{Ridge regression on circular fingerprints predicts aqueous solubility
-       as well as a random forest, at a fraction of the cost\thanks{Synthetic
-       worked example. The measurements are generated, not experimental.}}
+\title{Ridge regression on circular fingerprints predicts a simulated
+       solubility endpoint as well as a random forest, at a fraction of the cost}
 \author{A.~Mirror\\ \small Department of Nowhere, University of Example}
 \date{}
 
@@ -30,9 +29,11 @@
 \begin{abstract}
 \noindent Circular fingerprints with a nonlinear learner have become the default
 starting point for solubility prediction, and the random forest is the usual
-choice. We ask whether the nonlinearity pays for itself. On a set of
-\NEntries{} measurements covering \NCompounds{} unique structures we compare a
-random forest against ridge regression on ECFP4 under nested
+choice. We ask whether the nonlinearity pays for itself. On a simulated data
+set of \NEntries{} entries covering \NCompounds{} unique structures, in which
+$\log S$ was generated from a known closed-form function of molecular
+descriptors, we compare a random forest against ridge regression on ECFP4 under
+nested
 \NOuterFolds{}-fold cross-validation, with the outer folds drawn once at random
 and once by scaffold. Ridge is the better model on both designs
 ($R^2 = \RandomRidgeRTwoMean \pm \RandomRidgeRTwoSd$ against
@@ -72,7 +73,25 @@ each one costs to train.
 
 \subsection{Data}
 
-The raw table holds \NEntries{} solubility entries, each a SMILES string and a
+\textbf{The data are simulated.} Compounds were enumerated by attaching
+substituents from a fixed list to twenty ring cores, and each compound was
+assigned a $\log S$ value from a closed-form function of seven RDKit
+descriptors -- cLogP, molecular weight, rotatable bonds, the aromatic fraction
+of the heavy atoms, hydrogen-bond donors, halogen count and aromatic ring
+count -- plus two interaction terms and additive Gaussian noise of
+\num{0.45} log units. Nothing here was measured: there is no assay, no data
+source and no experimental uncertainty behind any value, and no statement in
+this paper is evidence about the aqueous solubility of real compounds. The
+generator is \texttt{scripts/00\_make\_data.py}; it is seeded and rewrites the
+raw file byte for byte.
+
+We simulate rather than take a public benchmark because the question here is
+about the comparison protocol, and a simulated endpoint is the only kind whose
+ground truth is known. The cost of that choice is that the endpoint is by
+construction a function of descriptors, which is a confound we return to in
+Section~\ref{sec:discussion}.
+
+The raw table holds \NEntries{} entries, each a SMILES string and a
 $\log S$ value. Structures were standardised with RDKit and entries whose
 standardised structures describe the same molecule, including tautomers and
 alternative protonation states, were merged into a single record by averaging
@@ -176,6 +195,7 @@ one can retrain whenever the data change and one that is retrained once and then
 trusted for too long.
 
 \section{Discussion}
+\label{sec:discussion}
 
 The result is not that random forests are a bad idea. It is that on a sparse
 binary fingerprint, with a few hundred compounds, the forest has no room to earn
@@ -185,7 +205,11 @@ without a penalised linear baseline on the same folds is leaving the reader
 unable to tell how much of the performance comes from the representation and
 how much from the learner.
 
-Two limitations bound the claim. The set is small, and the scaffold design
+Three limitations bound the claim. The endpoint is simulated from a function of
+molecular descriptors, so a descriptor model starts with an advantage that
+neither model tested here was given, and the comparison speaks to how two
+learners recover that function from a fingerprint, not to how they would behave
+on measured solubility. The set is small, and the scaffold design
 leaves some folds with few compounds, so the per-fold spread on that design is
 wide. And both designs score compounds drawn from the same source; a genuinely
 prospective test would score compounds measured later
