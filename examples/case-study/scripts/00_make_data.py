@@ -45,18 +45,40 @@ def attach(template: str, a: str, b: str) -> str | None:
     return Chem.MolToSmiles(mol) if mol is not None else None
 
 
-def simulated_logs(mol: Chem.Mol, rng: np.random.Generator) -> float:
+ACID = Chem.MolFromSmarts("[CX3](=O)[OX2H1]")
+BASIC_N = Chem.MolFromSmarts("[NX3;A;!$(N[C,S]=[O,S,N])]")
+CARBONYL = Chem.MolFromSmarts("[CX3]=[OX1]")
+
+
+def signal(mol: Chem.Mol) -> tuple[float, float]:
+    """Return the additive part of logS and the non-additive part, kept separate on purpose.
+
+    A model that only sums per-feature contributions can reach the first term. The second needs
+    conjunctions (an AND, an XOR) and a turning point, which a linear model on fingerprint bits
+    cannot represent however it weights the bits.
+    """
     clogp = Crippen.MolLogP(mol)
     mw = Descriptors.MolWt(mol)
     rb = Lipinski.NumRotatableBonds(mol)
     arom = sum(a.GetIsAromatic() for a in mol.GetAtoms()) / mol.GetNumHeavyAtoms()
     hbd = rdMolDescriptors.CalcNumHBD(mol)
-    halogens = sum(a.GetSymbol() in ("F", "Cl", "Br") for a in mol.GetAtoms())
     rings = rdMolDescriptors.CalcNumAromaticRings(mol)
-    # A linear part plus two interactions, so that a non-linear model has something to find.
-    value = (0.2 - 0.6 * clogp - 0.006 * mw + 0.05 * rb - 0.8 * arom
-             + 0.45 * (hbd >= 2) * (rings >= 2) - 0.25 * halogens * (rings >= 2))
-    return round(float(value + rng.normal(0, 0.45)), 2)
+    halogens = sum(a.GetSymbol() in ("F", "Cl", "Br") for a in mol.GetAtoms())
+    acid = mol.HasSubstructMatch(ACID)
+    base = mol.HasSubstructMatch(BASIC_N)
+    carbonyl = mol.HasSubstructMatch(CARBONYL)
+
+    additive = 0.4 - 0.30 * clogp - 0.003 * mw + 0.04 * rb - 0.4 * arom
+    non_additive = (-0.22 * (clogp - 2.0) ** 2            # solubility falls off on both sides
+                    + 1.30 * (halogens > 0 and carbonyl)  # an AND of two substructures
+                    - 1.15 * (acid != base)               # an XOR of two substructures
+                    + 0.85 * (hbd >= 2 and rings >= 2))
+    return additive, non_additive
+
+
+def simulated_logs(mol: Chem.Mol, rng: np.random.Generator) -> float:
+    additive, non_additive = signal(mol)
+    return round(float(additive + non_additive + rng.normal(0, 0.45)), 2)
 
 
 def main() -> None:
@@ -86,7 +108,7 @@ def main() -> None:
     pick.shuffle(rows)
     df = pd.DataFrame(rows, columns=["smiles", "logS"])
     df.insert(0, "entry_id", [f"E{i:04d}" for i in range(1, len(df) + 1)])
-    (ROOT / "data").mkdir(exist_ok=True)
+    (ROOT / "data").mkdir(parents=True, exist_ok=True)
     df.to_csv(ROOT / "data" / "raw_compounds.csv", index=False)
     print(f"wrote {len(df)} entries")
 
