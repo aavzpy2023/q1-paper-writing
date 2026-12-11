@@ -18,8 +18,8 @@
 \input{../latex/04_domain_variables}
 \input{../latex/05_cost_variables}
 
-\title{Ridge regression on circular fingerprints predicts a simulated
-       solubility endpoint as well as a random forest, at a fraction of the cost}
+\title{A random forest predicts a simulated solubility endpoint better than
+       ridge regression on the same circular fingerprints, and justifies its cost}
 \author{A.~Mirror\\ \small Department of Nowhere, University of Example}
 \date{}
 
@@ -29,19 +29,25 @@
 \begin{abstract}
 \noindent Circular fingerprints with a nonlinear learner have become the default
 starting point for solubility prediction, and the random forest is the usual
-choice. We ask whether the nonlinearity pays for itself. On a simulated data
-set of \NEntries{} entries covering \NCompounds{} unique structures, in which
-$\log S$ was generated from a known closed-form function of molecular
-descriptors, we compare a random forest against ridge regression on ECFP4 under
-nested
-\NOuterFolds{}-fold cross-validation, with the outer folds drawn once at random
-and once by scaffold. Ridge is the better model on both designs
-($R^2 = \RandomRidgeRTwoMean \pm \RandomRidgeRTwoSd$ against
-$\RandomForestRTwoMean \pm \RandomForestRTwoSd$ on the random split), the gap is
-significant after Holm correction, and the forest costs \CostFactor{} times more
-compute per fold. Accuracy degrades outside the applicability domain. The
-practical conclusion is that the linear model should be the baseline that any
-nonlinear solubility model has to beat, not the method of last resort.
+choice. We ask whether the nonlinearity pays for itself. The data set is simulated:
+\NEntries{} entries covering \NCompounds{} unique structures, with $\log S$
+generated from a known closed-form function of molecular descriptors that
+contains a turning point and three substructure conjunctions. On it we compare a
+random forest against ridge regression on the same ECFP4 fingerprints under
+nested \NOuterFolds{}-fold cross-validation, drawing the outer folds once at
+random and once by scaffold. The forest is the more accurate model on the random design
+($R^2 = \RandomForestRTwoMean \pm \RandomForestRTwoSd$ against
+$\RandomRidgeRTwoMean \pm \RandomRidgeRTwoSd$ for ridge, Holm-adjusted
+$p = \RandomPHolm$), and it costs \CostFactor{} times more compute per fold.
+Under scaffold splitting both models fail outright
+($R^2 = \ScaffoldForestRTwoMean{}$ and $\ScaffoldRidgeRTwoMean{}$) and the gap
+between them no longer clears the corrected threshold ($p = \ScaffoldPHolm$). A
+Tanimoto applicability domain did not separate accurate from inaccurate
+predictions: the error outside it was lower than inside. The practical
+conclusion is that a penalised linear model belongs in every such comparison. It
+is the diagnostic that says how much of the performance comes from the
+representation and how much from the learner, and on this endpoint the answer is
+the learner.
 \end{abstract}
 
 \section{Introduction}
@@ -61,7 +67,9 @@ any work. A fingerprint is a sparse binary vector with thousands of columns, a
 regime in which a penalised linear model is at home \citep{hoerl1970}. If ridge
 regression matches the forest on the same features and the same folds, then the
 forest's extra cost -- in compute, in hyperparameters, and in the opacity of the
-fitted model -- buys nothing.
+fitted model -- buys nothing. If it does not match, the size of the gap is a
+measurement of how much of the endpoint lies outside what a weighted sum of bits
+can express.
 
 We make that comparison directly. Both models see the same fingerprints, the
 same outer folds and the same tuning protocol. We report performance under a
@@ -75,20 +83,29 @@ each one costs to train.
 
 \textbf{The data are simulated.} Compounds were enumerated by attaching
 substituents from a fixed list to twenty ring cores, and each compound was
-assigned a $\log S$ value from a closed-form function of seven RDKit
-descriptors -- cLogP, molecular weight, rotatable bonds, the aromatic fraction
-of the heavy atoms, hydrogen-bond donors, halogen count and aromatic ring
-count -- plus two interaction terms and additive Gaussian noise of
-\num{0.45} log units. Nothing here was measured: there is no assay, no data
-source and no experimental uncertainty behind any value, and no statement in
-this paper is evidence about the aqueous solubility of real compounds. The
-generator is \texttt{scripts/00\_make\_data.py}; it is seeded and rewrites the
-raw file byte for byte.
+assigned a $\log S$ value from a closed-form function of its RDKit descriptors,
+written in two parts. The first part is additive: cLogP, molecular weight, the
+number of rotatable bonds and the aromatic fraction of the heavy atoms, each
+entering with its own coefficient. The second part is not additive in anything
+either model can see. It holds a quadratic turning point in cLogP, a conjunction
+of a halogen with a carbonyl, an exclusive-or of an acidic with a basic group,
+and a conjunction of two hydrogen-bond donors with two aromatic rings. Gaussian
+noise of \num{0.45} log units was added on top. That second part is what gives
+this comparison anything to measure. A conjunction of two substructures is what
+a linear model on fingerprint bits cannot represent, however it weights them;
+and an additive model in the generating descriptors themselves recovers only a
+minority of the noiseless signal. Nothing here was measured: there is no assay, no data source
+and no experimental uncertainty behind any value, and no statement in this paper
+is evidence about the aqueous solubility of real compounds. The generator is
+\texttt{scripts/00\_make\_data.py}; it is seeded and rewrites the raw file byte
+for byte.
 
 We simulate rather than take a public benchmark because the question here is
 about the comparison protocol, and a simulated endpoint is the only kind whose
-ground truth is known. The cost of that choice is that the endpoint is by
-construction a function of descriptors, which is a confound we return to in
+ground truth is known. The cost of that choice is that the non-additive part of
+the endpoint was put there on purpose, so what follows measures how well each
+learner recovers a nonlinearity known to be present, not how much nonlinearity
+measured solubility contains. We return to this in
 Section~\ref{sec:discussion}.
 
 The raw table holds \NEntries{} entries, each a SMILES string and a
@@ -142,15 +159,16 @@ tuning and fitting, and report the mean per fold and the ratio between models.
 
 \section{Results}
 
-\subsection{Ridge is the better model on both designs}
+\subsection{The forest is the more accurate model on the random design}
 
 Table~\ref{tab:cv} gives the cross-validated performance. On the random design
-ridge reaches $R^2 = \RandomRidgeRTwoMean \pm \RandomRidgeRTwoSd$ against
-$\RandomForestRTwoMean \pm \RandomForestRTwoSd$ for the forest, and the same
-ordering holds on the scaffold design. The paired Wilcoxon test puts the
-difference at $p = \RandomPHolm$ on the random design and $p = 0.002$ on the
-scaffold design after Holm correction, so the advantage is not an artefact of
-which folds we happened to draw.
+the forest reaches $R^2 = \RandomForestRTwoMean \pm \RandomForestRTwoSd$ against
+$\RandomRidgeRTwoMean \pm \RandomRidgeRTwoSd$ for ridge, and it is ahead in all
+but one of the \NOuterFolds{} folds. The paired Wilcoxon test puts the
+difference at $p = 0.002$ after Holm correction, so the ordering is not an
+artefact of which folds we happened to draw. Ridge is not useless on this
+endpoint -- it recovers the additive part -- but on the same bits, the same
+folds and the same protocol it is the weaker of the two.
 
 \begin{table}[t]
 \centering
@@ -169,22 +187,28 @@ Scaffold & Ridge         & $\ScaffoldRidgeRTwoMean \pm \ScaffoldRidgeRTwoSd$   &
 \end{tabular}
 \end{table}
 
-\subsection{The scaffold split is the harder one}
+\subsection{Scaffold splitting removes the difference, and most of the signal}
 
-Moving from the random to the scaffold design costs both models a large part of
-their accuracy: ridge falls from \RandomRidgeRTwoMean{} to
-\ScaffoldRidgeRTwoMean{} and the forest from \RandomForestRTwoMean{} to
-\ScaffoldForestRTwoMean{}. Ridge keeps a positive $R^2$ on unseen frameworks,
-which is what a project needs when it moves into new chemistry; the forest does
-not.
+Moving from the random to the scaffold design costs both models everything they
+had: the forest falls from \RandomForestRTwoMean{} to \ScaffoldForestRTwoMean{}
+and ridge from \RandomRidgeRTwoMean{} to \ScaffoldRidgeRTwoMean{}, both of them
+below the zero that predicting the training mean would score. The fold-to-fold
+spread on that design ($\pm\ScaffoldForestRTwoSd$ for the forest and
+$\pm\ScaffoldRidgeRTwoSd$ for ridge) is wider than the distance between the two
+models, and the paired test does not clear the corrected threshold
+($p = \ScaffoldPHolm$). On frameworks neither model has seen, at this sample
+size, the two cannot be told apart, and neither is fit to use.
 
-\subsection{The domain boundary separates accurate from inaccurate predictions}
+\subsection{The domain boundary does not separate accurate from inaccurate
+            predictions}
 
 Of the \NCompounds{} compounds, \NInsideDomain{} fall inside the applicability
 domain and \NOutsideDomain{} outside it. Inside the domain the forest predicts
-$\log S$ with an RMSE of 0.75; outside it the error rises to
-\RmseOutsideDomain{}. The domain criterion is therefore informative enough to be
-worth reporting alongside any prediction.
+$\log S$ with an RMSE of 0.75; outside it the error is \RmseOutsideDomain{},
+which is lower, not higher. A threshold of \DomainThreshold{} on Tanimoto
+similarity leaves almost every test compound inside, and the \NOutsideDomain{}
+that fall outside are too few to estimate an error from. The contrast is
+therefore no evidence that the criterion works; here it points the wrong way.
 
 \subsection{The forest costs several times more}
 
@@ -197,23 +221,36 @@ trusted for too long.
 \section{Discussion}
 \label{sec:discussion}
 
-The result is not that random forests are a bad idea. It is that on a sparse
-binary fingerprint, with a few hundred compounds, the forest has no room to earn
-its cost: ridge matched it on the random design, beat it on the scaffold design,
-and ran \CostFactor{} times faster. A solubility paper that reports a forest
-without a penalised linear baseline on the same folds is leaving the reader
-unable to tell how much of the performance comes from the representation and
-how much from the learner.
+The nonlinearity paid for itself here. On the random design the forest beat
+ridge on the same bits, the same folds and the same tuning protocol, and the
+ordering was the same under both designs. What the forest bought with \CostFactor{} times the
+compute is the part of the endpoint that is a conjunction of substructures,
+which no weighting of fingerprint bits can express. A solubility
+paper that reports a forest without a penalised linear baseline on the same
+folds leaves the reader unable to tell how much of the performance comes from
+the representation and how much from the learner. The converse holds as well: a
+linear baseline that loses by this margin is a diagnostic, not a substitute.
 
-Three limitations bound the claim. The endpoint is simulated from a function of
-molecular descriptors, so a descriptor model starts with an advantage that
-neither model tested here was given, and the comparison speaks to how two
-learners recover that function from a fingerprint, not to how they would behave
-on measured solubility. The set is small, and the scaffold design
-leaves some folds with few compounds, so the per-fold spread on that design is
-wide. And both designs score compounds drawn from the same source; a genuinely
-prospective test would score compounds measured later
-\citep{sheridan2013}.
+Two of the results above are negative, and they bound the claim more tightly
+than the comparison extends it. Neither model predicts the solubility of a
+framework it has not seen. The forest's advantage therefore holds only where the
+test compounds resemble the training ones, which is the easier half of what a
+solubility model is asked to do. The applicability domain, the usual answer to
+that problem, failed to mark where the predictions were bad: at a threshold of
+\DomainThreshold{} it put all but \NOutsideDomain{} of the compounds inside. A
+criterion that loose could not have failed, and so could not inform. A domain that is to be reported alongside
+predictions has to be calibrated until its two sides differ in error, and this
+one was not.
+
+Three limitations bound the claim further. The endpoint is simulated, and its
+non-additive part was put there by the generator. This experiment therefore
+measures how well each learner recovers a nonlinearity known to be present, and
+the margin between the models is a property of that choice rather than of
+aqueous solubility. The set is
+small, and the scaffold design leaves some folds with few compounds, which is
+where the wide per-fold spread on that design comes from. And both designs score
+compounds drawn from the same source; a genuinely prospective test would score
+compounds measured later \citep{sheridan2013}.
 
 \section*{Data and code availability}
 
