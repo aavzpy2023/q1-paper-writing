@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: derobotize-methods-paragraph
+expected_outcome: |
+  A polished version of that paragraph that keeps its claims and citations, removes the LLM-sounding vocabulary (state-of-the-art, vast array, robustness as praise, potential, synergistic) by stating concrete content instead of synonyms, and has no blocking lint findings.

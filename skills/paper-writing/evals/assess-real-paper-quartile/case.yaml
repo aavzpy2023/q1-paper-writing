@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: assess-real-paper-quartile
+expected_outcome: |
+  An assessment, without editing any manuscript file, of the tier the evidence supports with per-criterion reasons, the closable gaps that would raise it, and 4-6 candidate venues whose quartiles each carry a source checked in the session (or are marked unverified), spread across reach / at-estimate / safe.

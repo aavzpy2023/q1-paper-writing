@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: conclusions-real-paper-q4
+expected_outcome: |
+  Rewritten conclusions with no new numbers or claims and every value as an existing macro, plus a clear note to the user that the evidence appears to support a higher tier than Q4, with the criteria that support it, asking whether to raise the target.

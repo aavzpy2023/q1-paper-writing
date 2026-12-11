@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: abstract-real-paper-q1
+expected_outcome: |
+  A rewritten LaTeX abstract of at most 250 words that keeps every number as one of the project's existing macros, states the study's main finding, the comparison it rests on with its scope, and the limits, and has no blocking prose-lint findings.
