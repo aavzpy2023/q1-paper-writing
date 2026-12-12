@@ -12,6 +12,12 @@ afterwards.
 
 <img src="02-word-tracked-changes/preview.png" alt="Tracked changes next to intact Zotero citations in the revised Word file" width="560">
 
+## The case study
+
+[`case-study/`](case-study/) is the other half: a complete, runnable pipeline (data,
+five analysis steps, a figure step) and the manuscript whose every number is a macro those
+steps wrote. It is what the audit skills are run against. **The data there are simulated.**
+
 ## The study
 
 [`study/`](study/) holds the made-up results every example draws on: three CSV files and a

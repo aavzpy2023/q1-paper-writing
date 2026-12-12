@@ -1,0 +1,33 @@
+{
+  "figure": "fig01_paired_folds.pdf",
+  "format": "pdf",
+  "created": "2026-12-12T09:36:09+00:00",
+  "script": "/home/andreyvz/Projects/__GITHUB__aavzpy2023/q1-paper-writing/examples/case-study/scripts/06_figures.py",
+  "git_commit": "65d0bded951b02cd3bbf50adf4763aa51ab7bd69",
+  "inputs": [
+    {
+      "path": "/home/andreyvz/Projects/__GITHUB__aavzpy2023/q1-paper-writing/examples/case-study/results/02_fold_scores.csv",
+      "resolved": "/home/andreyvz/Projects/__GITHUB__aavzpy2023/q1-paper-writing/examples/case-study/results/02_fold_scores.csv",
+      "sha256": "8fef82d96cec2271778af18ba226e7dc4bc490624294ce5e706d40d97f53c0ef",
+      "bytes": 4391
+    },
+    {
+      "path": "/home/andreyvz/Projects/__GITHUB__aavzpy2023/q1-paper-writing/examples/case-study/results/03_paired_tests.csv",
+      "resolved": "/home/andreyvz/Projects/__GITHUB__aavzpy2023/q1-paper-writing/examples/case-study/results/03_paired_tests.csv",
+      "sha256": "1452197a5bebcca71b3cdc293ee124d8d866685bd09bf76f6a82640a611610e3",
+      "bytes": 360
+    }
+  ],
+  "rows": "all 2 x 2 x 10 fold scores from 02_fold_scores.csv (columns split, model, fold, r2) and both rows of 03_paired_tests.csv",
+  "seed": 7,
+  "size": {
+    "width_mm": 160.0,
+    "height_mm": 62.0,
+    "venue": "default",
+    "note": ""
+  },
+  "software": {
+    "python": "3.13.15",
+    "matplotlib": "3.11.1"
+  }
+}

@@ -29,7 +29,9 @@ by those steps.
 | `scripts/03_stats.py` | paired Wilcoxon across folds, Holm correction |
 | `scripts/04_domain.py` | applicability domain by Tanimoto nearest neighbour |
 | `scripts/05_cost.py` | wall-clock cost per fold |
+| `scripts/06_figures.py` | Figure 1, drawn with the `paper-figures` house style |
 | `results/*.csv` | every intermediate table the steps write |
+| `figures/*.pdf` | the figures, each with its `.prov.json` record and its caption |
 | `latex/*_variables.tex` | the macros the manuscript reads |
 | `paper/paper.tex` | the manuscript, with no number typed by hand |
 
@@ -54,6 +56,12 @@ The cross-validation step takes a few minutes. Everything is seeded (`SEED = 7` 
 in `05_cost`.
 
 ## Where the numbers come from
+
+The figure follows the same rule. `scripts/06_figures.py` reads only the results files and
+writes `figures/fig01_paired_folds.pdf` together with a `.prov.json` record of the files,
+their SHA-256 and the seed, so a reviewer can tell where every plotted value came from. Its
+house style comes from the `paper-figures` skill in this repository; set `PAPER_FIGURES_DIR`
+to use an installed copy instead.
 
 Nothing in `paper/paper.tex` is a literal number except where that is itself the point.
 Each step ends by calling `write_macros()` from `scripts/common.py`, which writes a

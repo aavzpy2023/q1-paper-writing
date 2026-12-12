@@ -7,6 +7,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{amsmath}
 \usepackage{siunitx}
 \usepackage[numbers,sort&compress]{natbib}
@@ -142,7 +143,11 @@ prospective use \citep{sheridan2013}.
 For each design we collected the \NOuterFolds{} per-fold $R^2$ values of the two
 models and compared them with a Wilcoxon signed-rank test on the paired folds.
 The two resulting $p$-values were adjusted with Holm's step-down correction
-\citep{demsar2006}.
+\citep{demsar2006}. For each design we also report the Hodges--Lehmann median
+shift between the two models' per-fold $R^2$ and its \CILevel{}\%
+distribution-free confidence interval, which is the interval implied by the same
+signed-rank statistic rather than by a normal approximation; with
+\NOuterFolds{} pairs its achieved coverage is \CICoverage{}\%.
 
 \subsection{Applicability domain}
 
@@ -164,9 +169,11 @@ tuning and fitting, and report the mean per fold and the ratio between models.
 Table~\ref{tab:cv} gives the cross-validated performance. On the random design
 the forest reaches $R^2 = \RandomForestRTwoMean \pm \RandomForestRTwoSd$ against
 $\RandomRidgeRTwoMean \pm \RandomRidgeRTwoSd$ for ridge, and it is ahead in all
-but one of the \NOuterFolds{} folds. The paired Wilcoxon test puts the
-difference at $p = 0.002$ after Holm correction, so the ordering is not an
-artefact of which folds we happened to draw. Ridge is not useless on this
+but one of the \NOuterFolds{} folds (Figure~\ref{fig:folds}a). The paired
+Wilcoxon test puts the difference at $p = 0.002$ after Holm correction, so the
+ordering is not an artefact of which folds we happened to draw. The median shift
+is $\RandomHLShift$ in $R^2$ (\CILevel{}\% confidence interval
+$\RandomHLCILow$ to $\RandomHLCIHigh$, Figure~\ref{fig:folds}c). Ridge is not useless on this
 endpoint -- it recovers the additive part -- but on the same bits, the same
 folds and the same protocol it is the weaker of the two.
 
@@ -187,6 +194,27 @@ Scaffold & Ridge         & $\ScaffoldRidgeRTwoMean \pm \ScaffoldRidgeRTwoSd$   &
 \end{tabular}
 \end{table}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig01_paired_folds.pdf}
+\caption{The forest's advantage over ridge holds fold by fold under random
+splitting and does not survive scaffold splitting. (a) Random split and
+(b) scaffold split: the $R^2$ of ridge regression and of the random forest on
+the same \NOuterFolds{} outer folds. One grey line joins the two models within a
+fold, and both panels share the axis; the dashed line is $R^2 = 0$, the score of
+predicting the training mean. (c) The paired difference in $R^2$ (random forest
+minus ridge), one grey point per fold. In black, the Hodges--Lehmann median
+shift with its \CILevel{}\% distribution-free confidence interval, the interval
+that belongs to the Wilcoxon signed-rank test reported in the text. With
+\NOuterFolds{} pairs its achieved coverage is \CICoverage{}\%. The interval
+excludes zero on the random split ($\RandomHLShift$, $\RandomHLCILow$ to
+$\RandomHLCIHigh$) and includes it on the scaffold split ($\ScaffoldHLShift$,
+$\ScaffoldHLCILow$ to $\ScaffoldHLCIHigh$). $n = \NOuterFolds{}$ folds per
+split. Drawn from \texttt{results/02\_fold\_scores.csv} and
+\texttt{results/03\_paired\_tests.csv} by \texttt{scripts/06\_figures.py}.}
+\label{fig:folds}
+\end{figure}
+
 \subsection{Scaffold splitting removes the difference, and most of the signal}
 
 Moving from the random to the scaffold design costs both models everything they
@@ -196,8 +224,10 @@ below the zero that predicting the training mean would score. The fold-to-fold
 spread on that design ($\pm\ScaffoldForestRTwoSd$ for the forest and
 $\pm\ScaffoldRidgeRTwoSd$ for ridge) is wider than the distance between the two
 models, and the paired test does not clear the corrected threshold
-($p = \ScaffoldPHolm$). On frameworks neither model has seen, at this sample
-size, the two cannot be told apart, and neither is fit to use.
+($p = \ScaffoldPHolm$); the interval on the paired difference runs from
+$\ScaffoldHLCILow$ to $\ScaffoldHLCIHigh$ and contains zero
+(Figure~\ref{fig:folds}b and~c). On frameworks neither model has seen, at this
+sample size, the two cannot be told apart, and neither is fit to use.
 
 \subsection{The domain boundary does not separate accurate from inaccurate
             predictions}
