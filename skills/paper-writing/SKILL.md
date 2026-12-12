@@ -237,6 +237,13 @@ playbook lists its inputs):
   in `peer_review_myself/`): their findings on the section are what the
   rewrite has to address.
 
+The prose of a caption belongs here; the figure it describes does not. When a
+figure has to be built from results, corrected or vetted, that is
+`paper-figures`: it picks the form, shows the uncertainty and leaves a
+provenance record, then hands the caption back for this skill's prose lint and
+claim-evidence matrix. Write a caption for a figure nobody has checked and the
+text ends up describing a figure that does not say that.
+
 For LaTeX projects with macros, if `q1-peer-review` is installed, its
 `prepare_manuscript.py` builds a reading copy with each macro shown as
 `value⟨\Name⟩`:
