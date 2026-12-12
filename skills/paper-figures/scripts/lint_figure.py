@@ -5,7 +5,7 @@ Usage:
     lint_figure.py FIG [FIG ...] [--width single|onehalf|double|MM] [--venue NAME]
                    [--caption FILE] [--provenance FILE] [--colors "#rrggbb,..."]
                    [--cmap NAME] [--require-vector] [--require-provenance]
-                   [--min-font PT] [--json OUT]
+                   [--kind chart|diagram|screenshot] [--min-font PT] [--json OUT]
 
 FIG: .pdf, .svg, .png, .eps, .tif or .jpg. Several figures may be given; --caption and
 --provenance apply to the first only, so pass one figure when using them (a figure's
@@ -23,6 +23,10 @@ Checks:
                named test, panel letters contiguous, title not a description
   provenance   the sidecar exists, its inputs still exist, and their SHA-256 still match,
                so a figure drawn from data that has since changed is caught
+
+--kind says what the figure is. A diagram or a screenshot plots no sample, so its caption is
+not asked for n; every other check applies. An image placed inside a PDF is not measured here:
+read its resolution with `pdfimages -list`.
 
 Colours are read from the figure when the format allows it (SVG attributes, PDF colour
 operators in Flate streams); --colors overrides, which is what to use for a raster.
@@ -194,6 +198,12 @@ def check_colours(colours: list[tuple[float, float, float]], rep: Report, source
 
 def read_pdf(path: Path, rep: Report) -> dict:
     raw = path.read_bytes()
+    # pdfTeX and others keep page and font dictionaries in compressed object streams (PDF 1.5+).
+    for m in re.findall(rb"/ObjStm\b[^>]*>>\s*stream\r?\n(.*?)endstream", raw, re.S):
+        try:
+            raw += b"\n" + zlib.decompress(m)
+        except zlib.error:
+            rep.add("review", "format", "an object stream could not be read; size and fonts may be incomplete")
     out: dict = {}
     boxes = re.findall(rb"/MediaBox\s*\[\s*([\d.+-]+)\s+([\d.+-]+)\s+([\d.+-]+)\s+([\d.+-]+)", raw)
     if boxes:
@@ -373,7 +383,7 @@ CAPTION_DESCRIPTION = re.compile(
     r"a (?:plot|figure) (?:of|showing)|plot of|graph of|plots? show|shows?\b)", re.I)
 
 
-def check_caption(text: str, rep: Report) -> None:
+def check_caption(text: str, rep: Report, kind: str = "chart") -> None:
     rep.facts["caption_words"] = len(text.split())
     if CAPTION_UNCERTAINTY.search(text):
         if not CAPTION_QUANTITY.search(text):
@@ -382,7 +392,7 @@ def check_caption(text: str, rep: Report) -> None:
                     "name the standard deviation, standard error or interval")
         if CAPTION_INTERVAL.search(text) and not CAPTION_LEVEL.search(text):
             rep.add("blocking", "caption", "an interval is mentioned with no level: state 95%, 90% or whichever it is")
-    if not CAPTION_N.search(text):
+    if kind == "chart" and not CAPTION_N.search(text):
         rep.add("blocking", "caption", "no sample size: state n per group in the figure or the caption")
     if CAPTION_SIG.search(text):
         if not CAPTION_TEST.search(text):
@@ -459,7 +469,7 @@ def check_provenance(path: Path, rep: Report, required: bool, info: dict) -> Non
 
 def lint_figure(path: Path, *, target_mm: float, caption: Path | None, provenance_path: Path | None,
                 colors: list[str], cmap: str | None, require_vector: bool,
-                require_provenance: bool, min_font: float) -> Report:
+                require_provenance: bool, min_font: float, kind: str = "chart") -> Report:
     rep = Report()
     rep.facts["figure"] = str(path)
     check_format(path, rep, require_vector)
@@ -485,7 +495,7 @@ def lint_figure(path: Path, *, target_mm: float, caption: Path | None, provenanc
     check_colours(explicit or info.get("colours", []), rep,
                   "--colors" if explicit else f"{ext.lstrip('.')} file")
     if caption is not None:
-        check_caption(caption.read_text(encoding="utf-8"), rep)
+        check_caption(caption.read_text(encoding="utf-8"), rep, kind)
     else:
         rep.add("review", "caption", "no --caption given: the caption was not checked")
     prov = provenance_path or path.with_suffix(".prov.json")
@@ -521,6 +531,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--require-vector", action="store_true")
     ap.add_argument("--require-provenance", action="store_true")
     ap.add_argument("--min-font", type=float, default=7.0, help="smallest font size in the figure, in pt")
+    ap.add_argument("--kind", choices=("chart", "diagram", "screenshot"), default="chart",
+                    help="a diagram or a screenshot is not asked for a sample size")
     ap.add_argument("--json", type=Path, default=None)
     args = ap.parse_args(argv)
 
@@ -545,7 +557,7 @@ def main(argv: list[str] | None = None) -> int:
             provenance_path=args.provenance if i == 0 else None,
             colors=[c for c in args.colors.split(",") if c.strip()],
             cmap=args.cmap, require_vector=args.require_vector,
-            require_provenance=args.require_provenance, min_font=args.min_font))
+            require_provenance=args.require_provenance, min_font=args.min_font, kind=args.kind))
     print("\n".join(format_report(r) for r in reports))
     if args.json:
         args.json.write_text(json.dumps(

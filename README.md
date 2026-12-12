@@ -121,6 +121,7 @@ What it does, from a results file to a submittable figure:
 | **Draws at the journal's width** | 85/120/180 mm or the venue's own numbers, so nothing is scaled afterwards and no 7 pt label silently becomes 3.5 pt. Vector PDF, TrueType embedded, never a JPEG plot. |
 | **Keeps the colour honest** | Okabe–Ito by default, every pair checked under protanopia, deuteranopia, tritanopia and grayscale; rainbow colormaps rejected. Each series encoded twice, colour plus marker or dash. |
 | **Records provenance** | `paper_style.save()` writes a `.prov.json` beside the figure: script, input files with their SHA-256, row selection, seed, git commit. If the data changed since the figure was drawn, the lint says the figure is stale. |
+| **Covers software papers** | Interface screenshots and architecture diagrams have their own rules: text still legible in print, nothing private in the frame, every arrow defined and found in the code, and no usability claim resting on a screenshot. |
 
 ```bash
 python3 skills/paper-figures/scripts/lint_figure.py fig03.pdf \

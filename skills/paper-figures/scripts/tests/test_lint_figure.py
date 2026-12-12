@@ -153,6 +153,18 @@ def test_pdf_type3_and_unembedded_fonts_are_blocking(tmp_path):
     assert "type-3" in msgs and "embedded" in msgs
 
 
+def test_pdf_with_compressed_object_streams_is_read(tmp_path):
+    """pdfTeX output: without this the size and font checks pass without having looked."""
+    objects = zlib.compress(b"<< /Type /Page /MediaBox [0 0 240.94 170] >> "
+                            b"<< /Type /Font /Subtype /Type1 /BaseFont /ABCDEF+Nimbus >>")
+    fig = tmp_path / "tex.pdf"
+    fig.write_bytes(b"%PDF-1.5\n1 0 obj\n<< /Type /ObjStm /N 2 /First 10 /Filter /FlateDecode /Length "
+                    + str(len(objects)).encode() + b" >>\nstream\n" + objects + b"\nendstream\nendobj\n")
+    rep = lf.Report()
+    assert lf.read_pdf(fig, rep)["width_mm"] == pytest.approx(85.0, abs=0.1)
+    assert levels(rep, "fonts") == ["blocking"]
+
+
 def test_pdf_colour_operators_are_extracted(tmp_path):
     rep = lf.Report()
     info = lf.read_pdf(write_pdf(tmp_path / "f.pdf", 241, 170,
@@ -250,6 +262,13 @@ def test_missing_sample_size_is_blocking():
     rep = lf.Report()
     lf.check_caption("Observed against predicted. Error bars are 95% confidence intervals.", rep)
     assert any("sample size" in f.message for f in rep.findings)
+
+
+@pytest.mark.parametrize("kind", ["diagram", "screenshot"])
+def test_sample_size_is_not_asked_of_a_figure_that_plots_no_sample(kind):
+    rep = lf.Report()
+    lf.check_caption("Data flow of the system. Solid arrows carry records.", rep, kind)
+    assert not rep.blocking()
 
 
 def test_stars_without_a_test_are_blocking():

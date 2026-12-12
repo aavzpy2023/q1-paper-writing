@@ -1,6 +1,6 @@
 ---
 name: paper-figures
-description: Build, fix or vet the figures of a scientific paper from results files - pick the form the data support, show uncertainty honestly, and keep every value traceable to the file and the script that produced it. Journal-calibrated output (column width, vector PDF, embedded fonts, legible in grayscale), colour-vision-safe palettes, a matplotlib house style, and a lint that checks a produced figure against its caption and its provenance record. Use whenever a figure has to be plotted from a script's results, or an existing figure corrected or checked - "haz la figura 3", "grafica estos resultados", "representame esto", "plot these results", "que grafico uso para esto", "arregla el grafico", "aguanta esta figura a un revisor" - and before any figure enters a manuscript. Drafts the caption and hands it to paper-writing. Not for prose (paper-writing), for reviewing a manuscript (q1-peer-review), for auditing the pipeline that produced the numbers (science-code-audit), or for dashboards and web charts (dataviz).
+description: Build, fix or vet the figures of a scientific paper from results files - pick the form the data support, show uncertainty honestly, and keep every value traceable to the file and the script that produced it. Journal-calibrated output (column width, vector PDF, embedded fonts, grayscale), colour-vision-safe palettes, a matplotlib house style, and a lint for the figure, its caption and its provenance. Also covers software papers: interface screenshots, architecture and pipeline diagrams. Use whenever a figure has to be plotted from results, corrected or checked - "haz la figura 3", "grafica estos resultados", "plot these results", "que grafico uso para esto", "arregla el grafico", "aguanta esta figura a un revisor", "haz el diagrama de la arquitectura" - and before any figure enters a manuscript. Drafts the caption and hands it to paper-writing. Not for prose (paper-writing), reviewing a manuscript (q1-peer-review), auditing the pipeline (science-code-audit), or dashboards and web charts (dataviz).
 ---
 
 # Paper Figures
@@ -40,6 +40,14 @@ this one; a screen - dashboard, web chart, anything with a tooltip, a dark mode
 or a hover state - is `dataviz`, whose palette and sizing are tuned for a
 display and not for print. Both cannot apply at once, and their colour rules
 disagree.
+
+Within a paper, the type of figure decides which rules apply:
+
+| Figure | Rules |
+|---|---|
+| A chart of results | Phases 0-5 as written |
+| A screenshot, or a diagram of a system or pipeline | `references/software_figures.md` replaces Phases 1 and 2; the rest holds, with `--kind` in the lint |
+| A screenshot whose screen reads badly | `dataviz` if installed: fix the application, then capture it again |
 
 ## Ground rules (why they exist)
 
@@ -173,7 +181,8 @@ embedded versus bitmap fonts, the smallest font size once scaled, palette
 distinguishability under the three common colour-vision deficiencies and in
 grayscale, whether the caption defines its error bars and states *n*, and
 whether the provenance record exists and points at files that exist. Exit 0
-when nothing is blocking, 1 when something is.
+when nothing is blocking, 1 when something is. Pass `--kind diagram` or
+`--kind screenshot` for a figure that plots no sample.
 
 Then go through `references/design.md` by eye: proportional ink, axes that
 start where they must, labels large enough at print size, no decoration

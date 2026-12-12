@@ -242,7 +242,10 @@ figure has to be built from results, corrected or vetted, that is
 `paper-figures`: it picks the form, shows the uncertainty and leaves a
 provenance record, then hands the caption back for this skill's prose lint and
 claim-evidence matrix. Write a caption for a figure nobody has checked and the
-text ends up describing a figure that does not say that.
+text ends up describing a figure that does not say that. The same goes for
+the screenshots and diagrams of a software paper, whose rules are in that
+skill's `references/software_figures.md`: a screenshot supports "the interface
+offers X", never "the interface is easy to use".
 
 For LaTeX projects with macros, if `q1-peer-review` is installed, its
 `prepare_manuscript.py` builds a reading copy with each macro shown as
