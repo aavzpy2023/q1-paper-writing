@@ -2,22 +2,23 @@
 
 # 📄 Q1 Paper Skills
 
-### Agent skills for preparing a scientific paper: write it, audit the code behind it, review it like a Q1 referee.
+### Agent skills for preparing a scientific paper: write it, draw its figures, audit the code behind it, review it like a Q1 referee.
 
 ![License](https://img.shields.io/badge/license-MIT-yellow)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Dependencies](https://img.shields.io/badge/deps-stdlib%20only-brightgreen)
+![Dependencies](https://img.shields.io/badge/deps-stdlib%20%C2%B7%20matplotlib%20for%20figures-brightgreen)
 ![Works with](https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor%20%C2%B7%20more-blueviolet)
 
 </div>
 
 ---
 
-## The three skills
+## The four skills
 
 | Skill | What it does | Get it |
 |---|---|---|
 | ✍️ **`paper-writing`** | Writes, rewrites or polishes any section of a paper at Q1 standard, calibrated to the target quartile. Keeps numbers and citations traceable and removes LLM-sounding prose. | **Free, in this repo** |
+| 📊 **`paper-figures`** | Plots a figure from your results files: the form the data support, uncertainty with its definition, journal column width and embedded fonts, a colour-vision-safe palette, and a provenance record that ties every value to the file that produced it. | **Free, in this repo** |
 | 🔬 **`science-code-audit`** | Audits the code behind a paper like a reproducibility editor: data leakage, split design, nested CV, metric definitions, independent recomputation of the headline numbers, CODECHECK-style reruns. | Agensi *(link coming)* |
 | 🧑‍⚖️ **`q1-peer-review`** | Simulates a Q1 peer review: a blind, role-separated reviewer panel, a refute-biased verifier that drops false alarms, and an editor decision with a revision roadmap. | Agensi *(link coming)* |
 
@@ -25,9 +26,11 @@ They are designed as one workflow:
 
 ```mermaid
 flowchart LR
-    W["✍️ paper-writing<br/>draft and polish"] --> A["🔬 science-code-audit<br/>is the code right?<br/>do the numbers recompute?"]
+    F["📊 paper-figures<br/>plot the results<br/>uncertainty · provenance"] --> W["✍️ paper-writing<br/>draft and polish"]
+    W --> A["🔬 science-code-audit<br/>is the code right?<br/>do the numbers recompute?"]
     A --> R["🧑‍⚖️ q1-peer-review<br/>what would a Q1 referee say?"]
     R -->|revision roadmap| W
+    R -->|figure findings| F
 ```
 
 Each skill works on its own; when the others are installed they hand results to each other
@@ -102,6 +105,39 @@ manuscript is written in the journal's.
 
 ---
 
+## 📊 paper-figures
+
+**A figure is a claim.** It is held to the standard of the sentence that cites it: it shows what
+the data support, it says how uncertain that is, and every value in it traces back to the file
+that produced it. Most rejected figures are not ugly — they are overstated, or they hide the
+uncertainty, or nobody can tell where their numbers came from.
+
+What it does, from a results file to a submittable figure:
+
+| | |
+|---|---|
+| **Picks the form the data ask for** | Amount, distribution, proportion, x–y, time course or uncertainty itself — then whether the data are *paired*, which is the fault this skill catches most often: a paired test under a figure of two independent-looking bars. |
+| **Refuses to hide uncertainty** | Standard deviation, standard error and confidence interval are three different bar lengths for the same data, so the caption names which one and at what level. A claimed difference is drawn *as a difference with its interval*, because overlapping bars are not a test. |
+| **Draws at the journal's width** | 85/120/180 mm or the venue's own numbers, so nothing is scaled afterwards and no 7 pt label silently becomes 3.5 pt. Vector PDF, TrueType embedded, never a JPEG plot. |
+| **Keeps the colour honest** | Okabe–Ito by default, every pair checked under protanopia, deuteranopia, tritanopia and grayscale; rainbow colormaps rejected. Each series encoded twice, colour plus marker or dash. |
+| **Records provenance** | `paper_style.save()` writes a `.prov.json` beside the figure: script, input files with their SHA-256, row selection, seed, git commit. If the data changed since the figure was drawn, the lint says the figure is stale. |
+
+```bash
+python3 skills/paper-figures/scripts/lint_figure.py fig03.pdf \
+    --width single --venue elsevier --caption caption.txt --require-provenance
+```
+
+The lint reads the figure file itself — physical size from the PDF, colours from its content
+streams, dpi from the PNG header — and checks the caption for the things reviewers ask about:
+error bars defined with a level, *n* stated, significance marks backed by a named test, panel
+letters contiguous. Standard library only, so it runs wherever the paper does.
+
+It hands the caption to `paper-writing`, which lints its prose and ties it to the
+claim–evidence matrix. Figure-making and manuscript prose stay separate skills on purpose: the
+moment you want a figure drawn is usually mid-analysis, not mid-writing.
+
+---
+
 ## 🔎 See it work
 
 [`examples/`](examples/) has three real runs on a fictitious study, with every lint report and
@@ -143,14 +179,16 @@ The template makes sure the numbers are right. The skill makes sure the prose ar
 ```
 
 **Claude Code (manual), Codex CLI, Cursor, Gemini CLI and other agents that read `SKILL.md`:**
-copy `skills/paper-writing/` into your agent's skills folder, for example:
+copy the skill folders into your agent's skills folder, for example:
 
 ```bash
 git clone https://github.com/aavzpy2023/q1-paper-writing
 cp -r q1-paper-writing/skills/paper-writing ~/.claude/skills/
+cp -r q1-paper-writing/skills/paper-figures ~/.claude/skills/
 ```
 
-The scripts need Python 3.10+ and nothing else.
+The scripts need Python 3.10+ and nothing else, except `paper_style.py`, the matplotlib house
+style for figures. Every lint, including `lint_figure.py`, is standard library only.
 
 Then just ask: *"rewrite the discussion for a Q1 journal"*, *"polish this abstract, it sounds
 like ChatGPT"*, *"which quartile can I send this to?"*.
@@ -167,19 +205,24 @@ Swales' CARS model for introductions, Mensh & Kording (2017), REFORMS, DOME and 
 ML methods reporting, Lakens (2017) on equivalence claims, and the excess-vocabulary studies
 above. See [`skills/paper-writing/references/sources.md`](skills/paper-writing/references/sources.md).
 
+The figure criteria restate, in this repo's own words and adapted to matplotlib and to journal
+production, principles set out in Claus O. Wilke's *Fundamentals of Data Visualization*
+(O'Reilly, 2019; [full manuscript](https://clauswilke.com/dataviz/), CC BY-NC-ND 4.0). No text,
+figure or code from that book is reproduced here.
+
 ## Contributing
 
 Issues and pull requests are welcome, especially new entries for the prose lexicon with a
 reason and a better alternative. Run the tests with:
 
 ```bash
-python -m pytest -q skills/paper-writing/scripts/tests
+python -m pytest -q skills/paper-writing/scripts/tests skills/paper-figures/scripts/tests
 ```
 
 ## License
 
-`paper-writing` is [MIT](LICENSE). `science-code-audit` and `q1-peer-review` are sold
-separately under their own licenses.
+`paper-writing` and `paper-figures` are [MIT](LICENSE). `science-code-audit` and
+`q1-peer-review` are sold separately under their own licenses.
 
 ---
 
